@@ -101,6 +101,7 @@ File `Components/Illustrations/LoadingIllustration.swift`
 `LoadingSpinner` is an iOS-style activity indicator built from `spokeCount` capsules in a
 ring. The spokes are static; a bright "head" steps clockwise while the others fade
 (comet-tail opacity), crossfading between steps — mirroring `UIActivityIndicatorView`.
+It steps clockwise in right-to-left layouts too.
 
 ```swift
 LoadingSpinner(size: 24, color: .gray, spokeCount: 12, duration: 1)

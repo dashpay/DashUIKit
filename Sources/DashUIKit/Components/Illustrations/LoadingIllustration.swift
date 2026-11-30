@@ -99,6 +99,8 @@ public struct LoadingSpinner: View {
             }
         }
         .frame(width: size, height: size)
+        // Right-to-left negates the spokes' rotation, and the head would step counter-clockwise.
+        .environment(\.layoutDirection, .leftToRight)
         .onReceive(timer) { _ in
             // Step the bright head one spoke clockwise; crossfade the opacities.
             withAnimation(.linear(duration: stepInterval)) {
@@ -133,6 +135,8 @@ struct LoadingIllustration_Previews: PreviewProvider {
             LoadingIllustration()
             LoadingIllustration(size: 32, color: .red)
             LoadingSpinner(size: 24, color: .gray, spokeCount: 8, duration: 0.8)
+            LoadingSpinner()
+                .environment(\.layoutDirection, .rightToLeft)
         }
         .previewLayout(.sizeThatFits)
         .padding()
