@@ -15,7 +15,6 @@
 //  limitations under the License.
 //
 
-import Combine
 import SwiftUI
 
 // MARK: - LoadingIllustration
@@ -65,22 +64,14 @@ public struct LoadingSpinner: View {
     /// Seconds for the bright head to travel once around the ring.
     public let duration: Double
 
-    /// Index of the currently-brightest spoke; advances clockwise on each timer tick.
+    /// Index of the currently-brightest spoke; advances clockwise on each step.
     @State private var phase = 0
-    /// Fires once per spoke step (duration / spokeCount). Created once so it isn't restarted
-    /// on every body re-evaluation; connected on appear and cancelled on disappear so no timer
-    /// runs while the view is off-screen.
-    private let timer: Timer.TimerPublisher
-    /// Handle for the connected timer; `nil` while the view is off-screen.
-    @State private var timerCancellable: Cancellable?
 
     public init(size: CGFloat = 61.73, color: Color = defaultColor, spokeCount: Int = 12, duration: Double = 1) {
         self.size = size
         self.color = color
         self.spokeCount = max(spokeCount, 1)
         self.duration = duration
-        self.timer = Timer
-            .publish(every: duration / Double(max(spokeCount, 1)), on: .main, in: .common)
     }
 
     private var stepInterval: Double { duration / Double(max(spokeCount, 1)) }
@@ -99,21 +90,32 @@ public struct LoadingSpinner: View {
             }
         }
         .frame(width: size, height: size)
-        .onReceive(timer) { _ in
-            // Step the bright head one spoke clockwise; crossfade the opacities.
-            withAnimation(.linear(duration: stepInterval)) {
-                phase = (phase + 1) % spokeCount
+        // A task, and not a publisher made in `init`: a parent that re-renders makes a new
+        // struct, while the task belongs to the view, from its appearance to its disappearance.
+        .task(id: Cadence(stepInterval: stepInterval, spokeCount: spokeCount)) {
+            // `Duration` traps on a value that is not finite or too large: such a ring stands still.
+            guard stepInterval.isFinite, stepInterval < 86_400 else { return }
+            // A floor, so that a zero duration does not spin the main actor.
+            let step = Duration.seconds(max(stepInterval, 0.001))
+            var next = ContinuousClock.now
+            while true {
+                // From the planned time, so that late wake-ups do not add up. Not in the past,
+                // so that the missed steps are not made up for in a burst.
+                next = max(next + step, .now)
+                try? await Task.sleep(until: next, clock: .continuous)
+                guard !Task.isCancelled else { return }
+                // Step the bright head one spoke clockwise; crossfade the opacities.
+                withAnimation(.linear(duration: stepInterval)) {
+                    phase = (phase + 1) % spokeCount
+                }
             }
         }
-        .onAppear {
-            if timerCancellable == nil {
-                timerCancellable = timer.connect()
-            }
-        }
-        .onDisappear {
-            timerCancellable?.cancel()
-            timerCancellable = nil
-        }
+    }
+
+    /// What the stepping depends on: a change restarts it.
+    private struct Cadence: Equatable {
+        let stepInterval: Double
+        let spokeCount: Int
     }
 
     /// Graduated "comet-tail" opacity, brightest at the head (`phase`) and fading backward
