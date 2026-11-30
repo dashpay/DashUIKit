@@ -64,6 +64,17 @@ SystemMessageView(
 The action buttons are regular `DashButton`s, so use the host to decide whether to show
 one or two of them.
 
+The close button reads "Close". Pass a `closeLabel:` (a `Text`, localized by the host) when
+another control on screen reads "Close" too, such as the header button of a `BottomSheet`
+around the message; `nil` keeps the default, and without an `onClose` the label has no
+effect. The label is also what Voice Control and UI tests find the button by:
+
+```swift
+SystemMessageView(title: addressExpired,
+                  closeLabel: Text("Dismiss address notice"),
+                  onClose: { /* dismiss */ })
+```
+
 ---
 
 ## ModalDialog
