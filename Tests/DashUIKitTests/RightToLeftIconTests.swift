@@ -19,9 +19,10 @@ import SwiftUI
 import XCTest
 @testable import DashUIKit
 
-/// A tick is the same mark in both layout directions.
+/// A mark with no reading direction is the same in both layout directions, and
+/// a chevron is not.
 @MainActor
-final class RightToLeftTickTests: XCTestCase {
+final class RightToLeftIconTests: XCTestCase {
 
     func testTheCheckmarkIconIsTheSameInBothDirections() throws {
         try assertSame(CheckmarkIcon(size: 40, color: .black, lineWidth: 4), columns: 40)
@@ -32,9 +33,49 @@ final class RightToLeftTickTests: XCTestCase {
         try assertSame(Criteria([Criterion(text: "Rule", state: .met)]).frame(width: 200), columns: 26)
     }
 
+    func testTheCrossIsTheSameInBothDirections() throws {
+        try assertSame(XmarkIcon(size: 40, color: .black, lineWidth: 4), columns: 40)
+    }
+
+    func testTheFailedMarkIsTheSameInBothDirections() throws {
+        try assertSame(Criteria([Criterion(text: "Rule", state: .failed)]).frame(width: 200), columns: 26)
+    }
+
+    func testTheInfoGlyphIsTheSameInBothDirections() throws {
+        try assertSame(InfoRoundIcon(size: 44, color: .white, glyphColor: .black), columns: 44)
+    }
+
+    /// Drawn symmetric, so there is no asymmetry to look for.
+    func testTheWarningMarkIsTheSameInBothDirections() throws {
+        try assertSame(
+            Criteria([Criterion(text: "Rule", state: .warning)]).frame(width: 200), columns: 26, symmetric: true)
+    }
+
+    /// `.left` and `.right` swap; `.up` and `.down` keep pointing the same way.
+    func testTheChevronIsMirrored() throws {
+        for direction in [ChevronIcon.Direction.left, .right, .up, .down] {
+            let chevron = ChevronIcon(direction: direction, size: 40, color: .black, lineWidth: 4)
+            let ltr = try render(chevron, .leftToRight)
+            let rtl = try render(chevron, .rightToLeft)
+            guard ltr.width == rtl.width, ltr.height == rtl.height else {
+                return XCTFail("The sizes differ: \(direction)")
+            }
+            var drawn = 0, differing = 0
+            for y in 0..<ltr.height {
+                for x in 0..<ltr.width {
+                    drawn += ltr[x, y] > 128 ? 1 : 0
+                    differing += abs(ltr[x, y] - rtl[ltr.width - 1 - x, y]) > 32 ? 1 : 0
+                }
+            }
+            XCTAssertGreaterThan(drawn, 0, "No chevron was drawn: \(direction)")
+            XCTAssertEqual(differing, 0, "Pixels that are not the mirror image: \(direction)")
+        }
+    }
+
     /// Compares the leading `columns` points of `view` in the two directions.
     private func assertSame(
-        _ view: some View, columns: Int, file: StaticString = #filePath, line: UInt = #line
+        _ view: some View, columns: Int, symmetric: Bool = false,
+        file: StaticString = #filePath, line: UInt = #line
     ) throws {
         let ltr = try render(view, .leftToRight)
         let rtl = try render(view, .rightToLeft)
@@ -50,9 +91,21 @@ final class RightToLeftTickTests: XCTestCase {
                 differing += abs(drawn - rtl[rtl.width - crop + x, y]) > 32 ? 1 : 0
             }
         }
-        // Without it a mark with no tick in it would pass.
-        XCTAssertGreaterThan(asymmetric, 0, "No tick was drawn", file: file, line: line)
+        // Without it a mark with no glyph in it would pass.
+        let drawn = symmetric ? enclosedLightPixels(in: ltr, columns: crop) : asymmetric
+        XCTAssertGreaterThan(drawn, 0, "No glyph was drawn", file: file, line: line)
         XCTAssertEqual(differing, 0, "Pixels that differ", file: file, line: line)
+    }
+
+    /// The near-white pixels between the first and the last shaded one of their
+    /// row: a white glyph on a disc, and none on a plain disc.
+    private func enclosedLightPixels(in pixels: Pixels, columns: Int) -> Int {
+        (0..<pixels.height).reduce(0) { count, y in
+            let row = (0..<columns).map { pixels[$0, y] }
+            guard let first = row.firstIndex(where: { $0 > 16 }),
+                  let last = row.lastIndex(where: { $0 > 16 }) else { return count }
+            return count + row[first...last].filter { $0 < 8 }.count
+        }
     }
 
     private struct Pixels {

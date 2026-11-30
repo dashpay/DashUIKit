@@ -51,6 +51,10 @@ public struct XmarkIcon: View {
 /// Two diagonal strokes forming an "✕". Endpoints are normalized from the 9-unit
 /// source viewBox (inset 0.75 → 7.75) so the cross keeps its proportions at any size.
 private struct XmarkShape: Shape {
+    /// A shape mirrors in a right-to-left layout unless told otherwise, which
+    /// would move the cross: it is drawn off the centre of its box.
+    var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
+
     private let insetRatio: CGFloat = 0.75 / 9
     private let extentRatio: CGFloat = 7.75 / 9
 
@@ -80,6 +84,12 @@ private struct XmarkShape: Shape {
         XmarkIcon(size: 40, color: .red, lineWidth: 3)
     }
     .padding()
+}
+
+#Preview("Right to left") {
+    XmarkIcon(size: 40, color: Color.dash.red, lineWidth: 3)
+        .padding()
+        .environment(\.layoutDirection, .rightToLeft)
 }
 
 #endif

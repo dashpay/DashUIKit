@@ -37,7 +37,7 @@ public struct ChevronIcon: View {
 
     /// Where the chevron points. `.left` and `.right` are named for a
     /// left-to-right layout and swap in a right-to-left one; `.up` and `.down`
-    /// do not change.
+    /// keep pointing the same way.
     public enum Direction {
         case right
         case left

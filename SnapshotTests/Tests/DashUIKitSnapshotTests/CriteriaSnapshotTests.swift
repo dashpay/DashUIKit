@@ -57,5 +57,17 @@ final class CriteriaSnapshotTests: XCTestCase {
         ], spacing: 20)
         try assertComponentSnapshots(of: view, named: "icon-slot", background: .dash.secondaryBackground)
     }
+
+    /// The rows mirror, the marks do not.
+    func testRightToLeft() throws {
+        let view = Criteria([
+            Criterion(text: "Met", state: .met),
+            Criterion(text: "Failed", state: .failed),
+            Criterion(text: "Blocking", state: .blocking),
+            Criterion(text: "Warning", state: .warning),
+        ])
+        .environment(\.layoutDirection, .rightToLeft)
+        try assertComponentSnapshots(of: view, named: "right-to-left", background: .dash.secondaryBackground)
+    }
 }
 #endif

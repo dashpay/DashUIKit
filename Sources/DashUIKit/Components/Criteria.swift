@@ -321,6 +321,10 @@ private struct CheckShape: Shape {
 /// drawn to match their weight and proportions in the same 19-unit box. Swap
 /// it for the artwork once the design system has it.
 private struct ExclamationShape: Shape {
+    /// A shape mirrors in a right-to-left layout unless told otherwise; an
+    /// exclamation does not.
+    var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
+
     private static let viewBox: CGFloat = 19
     /// The stem, top to bottom, and then the dot as a zero-length segment the
     /// round cap turns into a circle — the same trick the source SVGs use.

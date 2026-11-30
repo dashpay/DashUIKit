@@ -210,8 +210,7 @@ with 4pt of vertical padding, and wraps rather than truncates.
 The `met` tick and the `warning` exclamation are drawn in this file rather than reusing
 `CheckmarkIcon`: that icon comes from a different source SVG whose polyline is about a
 tenth flatter than this one. The `failed` cross does reuse `XmarkIcon`, whose shape is
-identical once scaled. The tick is the same in
-right-to-left layouts.
+identical once scaled. All three marks are the same in right-to-left layouts.
 
 > The design system draws three icons for this row — default, cross and tick. `.warning`
 > has no artwork yet and is drawn here to match the others' weight; swap it for the real

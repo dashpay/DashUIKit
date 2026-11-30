@@ -70,6 +70,10 @@ public struct InfoRoundIcon: View {
 /// renders as a dot of exactly the stem's weight, which is how the source
 /// draws it and what keeps the two visually matched at every size.
 private struct InfoGlyphShape: Shape {
+    /// A shape mirrors in a right-to-left layout unless told otherwise, which
+    /// would move the glyph: it is drawn off the centre of its box.
+    var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
+
     private let centerXRatio: CGFloat = 9.2998 / 19
     private let stemTopRatio: CGFloat = 9.30005 / 19
     private let stemBottomRatio: CGFloat = 12.6056 / 19
@@ -107,6 +111,12 @@ private struct InfoGlyphShape: Shape {
     }
     .padding()
     .background(Color.dash.primaryBackground)
+}
+
+#Preview("Right to left") {
+    InfoRoundIcon(size: 44)
+        .padding()
+        .environment(\.layoutDirection, .rightToLeft)
 }
 
 #endif
