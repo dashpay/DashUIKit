@@ -54,7 +54,8 @@ public struct Toast: View {
 
     private let style: ToastStyle
     private let message: String
-    private let accessibilityLabel: Text
+    let accessibilityLabel: Text
+    let dismissLabel: Text
     private let onDismiss: (() -> Void)?
 
     public init(
@@ -76,9 +77,24 @@ public struct Toast: View {
         accessibilityLabel: Text,
         onDismiss: (() -> Void)? = nil
     ) {
+        self.init(style: style, message: message, accessibilityLabel: accessibilityLabel, dismissLabel: nil, onDismiss: onDismiss)
+    }
+
+    /// `dismissLabel` is what VoiceOver reads for the dismiss button; `nil` keeps
+    /// the default "Close". Name the button when another control next to the toast
+    /// reads "Close" too, such as the header button of a `BottomSheet`. Without an
+    /// `accessibilityLabel` VoiceOver reads `message`.
+    public init(
+        style: ToastStyle,
+        message: String,
+        accessibilityLabel: Text? = nil,
+        dismissLabel: Text?,
+        onDismiss: (() -> Void)? = nil
+    ) {
         self.style = style
         self.message = message
-        self.accessibilityLabel = accessibilityLabel
+        self.accessibilityLabel = accessibilityLabel ?? Text(message)
+        self.dismissLabel = dismissLabel ?? Text(NSLocalizedString("Close", bundle: .module, comment: "DashUIKit"))
         self.onDismiss = onDismiss
     }
 
@@ -108,7 +124,7 @@ public struct Toast: View {
                         .background(Circle().fill(Color.dash.whiteAlpha10))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text(NSLocalizedString("Close", bundle: .module, comment: "DashUIKit")))
+                .accessibilityLabel(dismissLabel)
             }
         }
         .padding(.leading, 12)
@@ -149,6 +165,7 @@ public struct Toast: View {
         Toast(style: .info, message: "Heads up", onDismiss: {})
         Toast(style: .error, message: "Something went wrong", onDismiss: {})
         Toast(style: .error, message: "Payment failed", accessibilityLabel: Text("Error, payment failed"), onDismiss: {})
+        Toast(style: .info, message: "Another request arrived", dismissLabel: Text("Dismiss notice"), onDismiss: {})
         Toast(style: .success, message: "Done", onDismiss: {})
         Toast(style: .copied, message: "Copied to clipboard")
         Toast(style: .loading, message: "Loading…")
