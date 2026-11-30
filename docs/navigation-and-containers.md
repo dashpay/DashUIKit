@@ -42,7 +42,7 @@ Convenience initializers let you omit any slot (e.g. only `leading`, or `central
 - `.icon` — the element as drawn. `.back`, `.close` and `.plus` are a vector glyph
   (`Color.dash.toolbarRoundContent`) centred in a 34×34 circle with a 1.5pt
   `Color.dash.toolbarRoundBorder` stroke, so both adapt to light/dark mode.
-  `.info` is a self-contained 24×24 icon.
+  `.info` is a self-contained 24×24 icon. The `.back` glyph mirrors in a right-to-left layout.
 - `.button(action:)` — the icon as a button. The touch area is 44pt tall and at least 44pt wide
   for hit testing, while the element keeps its hug width in layout (so a circle stays on the
   bar's 20pt inset). Press animation: scale 0.88 + opacity 0.7; dimmed to 0.35 opacity while
@@ -62,7 +62,8 @@ Convenience initializers let you omit any slot (e.g. only `leading`, or `central
 
 For a bar action with no bundled element, use the same token circle with your own icon. All
 three take a `DashIconSource`: an SF Symbol (`.system`) is set in `Font.dash.subheadMedium`;
-a `.custom` / `.uiImage` asset renders at its own size, so draw it for a 34pt circle.
+a `.custom` / `.uiImage` asset renders at its own size, so draw it for a 34pt circle. An asset that
+points along the reading direction mirrors only if its image set declares a `language-direction`.
 `accessibilityLabel` is a `Text`, so `Text("Refresh")` is looked up in the host's string table
 like a SwiftUI `Button` title (`Text(verbatim:)` for an already-localized string).
 
