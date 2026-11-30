@@ -25,24 +25,24 @@ final class ToastAccessibilityTests: XCTestCase {
     private let close = Text(NSLocalizedString("Close", bundle: .dashUIKit, comment: "DashUIKit"))
 
     func testTheDismissButtonReadsCloseUnlessTheHostNamesIt() {
-        XCTAssertEqual(Toast(style: .info, message: "Heads up", onDismiss: {}).dismissLabel, close)
-        XCTAssertEqual(Toast(style: .info, message: "Heads up", accessibilityLabel: Text("Info"), onDismiss: {}).dismissLabel, close)
-        XCTAssertEqual(Toast(style: .info, message: "Heads up", dismissLabel: nil, onDismiss: {}).dismissLabel, close)
+        XCTAssertEqual(Toast(style: .info, message: "Heads up", onDismiss: {}).dismissAccessibilityLabel, close)
+        XCTAssertEqual(Toast(style: .info, message: "Heads up", accessibilityLabel: Text("Info"), onDismiss: {}).dismissAccessibilityLabel, close)
+        XCTAssertEqual(Toast(style: .info, message: "Heads up", dismissAccessibilityLabel: nil, onDismiss: {}).dismissAccessibilityLabel, close)
     }
 
     func testTheHostNamesTheDismissButton() {
-        let toast = Toast(style: .info, message: "Heads up", dismissLabel: Text("Dismiss notice"), onDismiss: {})
+        let toast = Toast(style: .info, message: "Heads up", dismissAccessibilityLabel: Text("Dismiss notice"), onDismiss: {})
 
-        XCTAssertEqual(toast.dismissLabel, Text("Dismiss notice"))
+        XCTAssertEqual(toast.dismissAccessibilityLabel, Text("Dismiss notice"))
         XCTAssertEqual(toast.accessibilityLabel, Text(verbatim: "Heads up"))
     }
 
     func testTheDismissLabelDoesNotReplaceTheMessageLabel() {
         let toast = Toast(
             style: .error, message: "Payment failed", accessibilityLabel: Text("Error, payment failed"),
-            dismissLabel: Text("Dismiss notice"), onDismiss: {})
+            dismissAccessibilityLabel: Text("Dismiss notice"), onDismiss: {})
 
-        XCTAssertEqual(toast.dismissLabel, Text("Dismiss notice"))
+        XCTAssertEqual(toast.dismissAccessibilityLabel, Text("Dismiss notice"))
         XCTAssertEqual(toast.accessibilityLabel, Text("Error, payment failed"))
     }
 }

@@ -38,14 +38,14 @@ Toast(style: .error, message: paymentFailed,
       accessibilityLabel: Text("Error, \(paymentFailed)")) // key "Error, %@"
 ```
 
-The dismiss button reads "Close". Pass a `dismissLabel:` (a `Text`, localized by the host in
-the same way) when another control on screen reads "Close" too, such as the header button of
-a `BottomSheet` under the toast; `nil` keeps the default. The label is also what Voice Control
-and UI tests find the button by:
+The dismiss button reads "Close". Pass a `dismissAccessibilityLabel:` (a `Text`, localized by
+the host in the same way) when another control on screen reads "Close" too, such as the
+header button of a `BottomSheet` under the toast; `nil` keeps the default. The label is also
+what Voice Control and UI tests find the button by:
 
 ```swift
 Toast(style: .info, message: anotherRequestArrived,
-      dismissLabel: Text("Dismiss request notice"),
+      dismissAccessibilityLabel: Text("Dismiss request notice"),
       onDismiss: { /* hide */ })
 ```
 
