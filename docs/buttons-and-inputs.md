@@ -155,6 +155,17 @@ Label: `footnoteMedium` in `primaryText`. Placeholder: `subhead` in `textFieldPl
 `showsClearButton: false` drops the trailing ✕ for a field short enough to clear by hand;
 with no `onScanQR` either, no trailing space is reserved at all.
 
+VoiceOver reads the field by its `label`, and a tap on the label focuses the field. For UI
+tests, `.fieldIdentifier(_:)` names the text field alone; an `.accessibilityIdentifier(_:)`
+on the whole view, or on a stack around it, lands on the label, the field and the buttons
+alike, and replaces it. Call
+`.fieldIdentifier(_:)` first, before modifiers that return another view type:
+
+```swift
+AddressFieldView(text: $address, label: "BTC address", placeholder: "Enter address", hasError: false)
+    .fieldIdentifier("sell_address_field")
+```
+
 ---
 
 ## Criteria

@@ -63,6 +63,7 @@ public struct AddressFieldView<Accessory: View>: View {
     /// field stops asking for attention: the focus ring is dropped. An error
     /// still overrides it — a name can be well-formed and still refused.
     private let isAccepted: Bool
+    private(set) var fieldIdentifier: String?
 
     @FocusState private var isTextFieldFocused: Bool
 
@@ -100,8 +101,11 @@ public struct AddressFieldView<Accessory: View>: View {
                 Text(label)
                     .dashFont(.footnoteMedium)
                     .foregroundStyle(contentColor)
-
-                Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        if !isDisabled { isTextFieldFocused = true }
+                    }
 
                 accessory
             }
@@ -197,6 +201,17 @@ public extension AddressFieldView where Accessory == EmptyView {
     }
 }
 
+public extension AddressFieldView {
+    /// Sets the accessibility identifier of the text field alone. An
+    /// `.accessibilityIdentifier(_:)` on the whole view, or on a stack around it,
+    /// lands on the label, the field and the buttons alike, and replaces this one.
+    func fieldIdentifier(_ identifier: String) -> Self {
+        var copy = self
+        copy.fieldIdentifier = identifier
+        return copy
+    }
+}
+
 extension AddressFieldView {
     // MARK: - Subviews
 
@@ -232,6 +247,8 @@ extension AddressFieldView {
         .tint(Color.dash.primaryText)
         .focused($isTextFieldFocused)
         .disabled(isDisabled)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(fieldIdentifier ?? "", isEnabled: fieldIdentifier != nil)
     }
 
     private var actionButton: some View {
@@ -386,6 +403,18 @@ extension AddressFieldView {
         hasError: false, errorText: nil,
         onScanQR: {}
     )
+    .padding()
+}
+
+#Preview("Field identifier") {
+    AddressFieldView(
+        text: .constant(""),
+        label: "Destination address",
+        placeholder: "BTC address",
+        hasError: false, errorText: nil,
+        onScanQR: {}
+    )
+    .fieldIdentifier("destination_address")
     .padding()
 }
 
