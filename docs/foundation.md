@@ -112,6 +112,10 @@ raw value is the imageset name: `DashIcon.Menu.send.source` is the `DashIconSour
 `.image` the plain `Image`. Inside the library, use these cases rather than
 `.custom(name, bundle:)`; CI rejects a package-bundle lookup whose name is not one literal.
 
+Three bundled icons point along the reading direction and mirror in a right-to-left layout:
+`DashIcon.NavigationBar.back`, `DashIcon.Menu.logout` and `DashIcon.Features.selectedList`. Do
+not flip them again in the host. The other bundled icons are drawn the same in both directions.
+
 Many components accept a `DashIconSource?` directly (`DashButton.leadingIcon`,
 `MenuItem.leadingIcon`, `RadioButtonRow.icon`, …).
 

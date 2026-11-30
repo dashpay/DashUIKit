@@ -46,3 +46,22 @@ public extension Image {
         }
     }
 }
+
+#if DEBUG
+
+/// The icons that point along the reading direction, as drawn and mirrored.
+#Preview("Reading direction") {
+    VStack(spacing: 24) {
+        ForEach([LayoutDirection.leftToRight, .rightToLeft], id: \.self) { direction in
+            HStack(spacing: 24) {
+                DashIcon.NavigationBar.back.image
+                DashIcon.Menu.logout.image
+                DashIcon.Features.selectedList.image
+            }
+            .environment(\.layoutDirection, direction)
+        }
+    }
+    .padding()
+}
+
+#endif

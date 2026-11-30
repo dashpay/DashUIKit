@@ -26,13 +26,13 @@ final class RightToLeftMirroringTests: XCTestCase {
 
     func testTheBackIconMirrors() throws {
         // Cropped inside the circle, so that its border does not count as ink.
-                try assertMirrors(glyph(of: NavigationBarElement.back.icon))
-        try assertMirrors(glyph(of: NavigationBarCircleIcon(DashIcon.NavigationBar.back.source)))
+        try assertMirrors(glyph(of: NavigationBarElement.back.icon), points: .left)
+        try assertMirrors(glyph(of: NavigationBarCircleIcon(DashIcon.NavigationBar.back.source)), points: .left)
     }
 
     func testTheIconsThatPointAlongTheLineMirror() throws {
-        try assertMirrors(DashIcon.Features.selectedList.image)
-        try assertMirrors(DashIcon.Menu.logout.image)
+        try assertMirrors(DashIcon.Features.selectedList.image, heavier: .right)
+        try assertMirrors(DashIcon.Menu.logout.image, heavier: .left)
     }
 
     func testTheConverterCardDisclosureChevronMirrors() throws {
@@ -41,7 +41,35 @@ final class RightToLeftMirroringTests: XCTestCase {
             toItem: ConverterCardItem(icon: nil, title: "B", onTap: {}))
             .frame(width: 320)
         // 24pt: the padding and the chevron, without the text, which never mirrors.
-        try assertMirrors(card, trailingWidth: 48)
+        try assertMirrors(card, trailingWidth: 48, points: .right)
+    }
+
+    /// Every other bundled icon is drawn the same in both directions.
+    /// One entry per group in `Foundation/Icon_DashUI.swift`: add a new group here.
+    func testTheOtherBundledIconsDoNotMirror() throws {
+        let mirrored: Set<String> = [
+            DashIcon.NavigationBar.back.assetName,
+            DashIcon.Features.selectedList.assetName,
+            DashIcon.Menu.logout.assetName,
+        ]
+        let groups: [[any DashIconAsset]] = [
+            DashIcon.Common.allCases, DashIcon.Icons.allCases, DashIcon.Illustrations.allCases,
+            DashIcon.Features.allCases, DashIcon.Checkbox.allCases, DashIcon.SegmentedControl.allCases,
+            DashIcon.SearchBar.allCases, DashIcon.Menu.allCases, DashIcon.NavigationBar.allCases,
+            DashIcon.SystemMessage.allCases, DashIcon.Toast.allCases, DashIcon.Voting.allCases,
+            DashIcon.Other.allCases, DashIcon.AdditionalInfo.allCases, DashIcon.Transaction.allCases,
+        ]
+        for name in groups.joined().map(\.assetName) where !mirrored.contains(name) {
+            let icon = Image(dash: .custom(name, bundle: .dashUIKit))
+            // Every variant has its own files. Over gray, so that white and black artwork both show.
+            for (scheme, scale) in [(ColorScheme.light, 2), (.light, 3), (.dark, 2), (.dark, 3)] {
+                let ltr = try render(icon, .leftToRight, scheme: scheme, scale: CGFloat(scale), over: .gray)
+                let rtl = try render(icon, .rightToLeft, scheme: scheme, scale: CGFloat(scale), over: .gray)
+                XCTAssertGreaterThan(Set(ltr.darkness).count, 1, "Nothing was drawn: \(name), \(scheme)")
+                // Not `XCTAssertEqual`, which would print every pixel.
+                XCTAssertTrue(ltr.darkness == rtl.darkness, "Mirrored: \(name), \(scheme), \(scale)x")
+            }
+        }
     }
 
     // MARK: - Rendering
@@ -51,7 +79,8 @@ final class RightToLeftMirroringTests: XCTestCase {
     }
 
     private func assertMirrors(
-        _ view: some View, trailingWidth: Int? = nil, file: StaticString = #filePath, line: UInt = #line
+        _ view: some View, trailingWidth: Int? = nil,
+        points: Side? = nil, heavier: Side? = nil, file: StaticString = #filePath, line: UInt = #line
     ) throws {
         let ltr = try render(view, .leftToRight)
         let rtl = try render(view, .rightToLeft)
@@ -68,6 +97,36 @@ final class RightToLeftMirroringTests: XCTestCase {
         }
         XCTAssertGreaterThan(ink, 0, "Nothing was drawn", file: file, line: line)
         XCTAssertEqual(differing, 0, "Pixels that are not mirrored", file: file, line: line)
+
+        // Mirroring alone would also hold for an icon drawn the wrong way round in both directions.
+        // The first glyph, when there are several below one another.
+        let rows = (0..<ltr.height)
+            .map { inkCenter(of: ltr, row: $0, columns: (ltr.width - columns)..<ltr.width) }
+            .drop { $0 == nil }
+            .prefix { $0 != nil }
+            .compactMap { $0 }
+        if let points, let top = rows.first, let bottom = rows.last {
+            let tip = rows[rows.count / 2], ends = (top + bottom) / 2
+            XCTAssertEqual(tip < ends ? Side.left : .right, points, "Points the wrong way", file: file, line: line)
+        }
+        if let heavier {
+            let half = ltr.width / 2
+            let left = shade(of: ltr, columns: 0..<half)
+            let right = shade(of: ltr, columns: (ltr.width - half)..<ltr.width)
+            XCTAssertEqual(left > right ? Side.left : .right, heavier, "Drawn the wrong way", file: file, line: line)
+        }
+    }
+
+    private enum Side { case left, right }
+
+    /// The middle of the drawn pixels of a row, or `nil` if it has none.
+    private func inkCenter(of pixels: Pixels, row: Int, columns: Range<Int>) -> Double? {
+        let drawn = columns.filter { pixels[$0, row] > 32 }
+        return drawn.isEmpty ? nil : Double(drawn.reduce(0, +)) / Double(drawn.count)
+    }
+
+    private func shade(of pixels: Pixels, columns: Range<Int>) -> Int {
+        (0..<pixels.height).reduce(0) { sum, y in columns.reduce(sum) { $0 + pixels[$1, y] } }
     }
 
     private struct Pixels {
@@ -76,14 +135,17 @@ final class RightToLeftMirroringTests: XCTestCase {
         subscript(x: Int, y: Int) -> Int { Int(darkness[y * width + x]) }
     }
 
-    /// The darkness of each pixel over white, at 2x: the 7pt glyph in the 34pt
+    /// The darkness of each pixel, over white at 2x by default: the 7pt glyph in the 34pt
     /// circle starts at 13.5pt, between two pixels at 1x.
-    private func render(_ view: some View, _ direction: LayoutDirection) throws -> Pixels {
+    private func render(
+        _ view: some View, _ direction: LayoutDirection,
+        scheme: ColorScheme = .light, scale: CGFloat = 2, over background: Color = .white
+    ) throws -> Pixels {
         let renderer = ImageRenderer(content: view
-            .background(Color.white)
+            .background(background)
             .environment(\.layoutDirection, direction)
-            .environment(\.colorScheme, .light))
-        renderer.scale = 2
+            .environment(\.colorScheme, scheme))
+        renderer.scale = scale
         let image = try XCTUnwrap(renderer.cgImage)
         var gray = [UInt8](repeating: 255, count: image.width * image.height)
         try gray.withUnsafeMutableBytes { buffer in

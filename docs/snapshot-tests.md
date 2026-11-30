@@ -49,6 +49,7 @@ and is not drawn), `EnterAmountView` (both styles, at rest), `SwapAmountView`, `
 colours, title only, one description),
 `List1View`, `List8View`, `MenuViewModifier`, `NavigationBarCircleIcon`,
 `NavigationBarCircleButton`, `NavigationBarCircleMenu` (its label; the open menu is system UI),
+`DashIcon` (the menu and list icons that mirror, right to left),
 `SuccessIllustration`, `ErrorIllustration` and the code-drawn icons (`XmarkIcon`,
 `CheckmarkIcon`, `ChevronIcon`, `InfoRoundIcon`). `LoadingIllustration` and `LoadingSpinner` stay
 out: they animate on a timer, which moves them while the image is taken. A `ProgressView` spinner
