@@ -25,14 +25,14 @@ final class SystemMessageViewAccessibilityTests: XCTestCase {
     private let close = Text(NSLocalizedString("Close", bundle: .dashUIKit, comment: "DashUIKit"))
 
     func testTheCloseButtonReadsCloseUnlessTheHostNamesIt() {
-        XCTAssertEqual(SystemMessageView(title: "Address expired", onClose: {}).closeLabel, close)
-        XCTAssertEqual(SystemMessageView(title: "Address expired", closeLabel: nil, onClose: {}).closeLabel, close)
+        XCTAssertEqual(SystemMessageView(title: "Address expired", onClose: {}).closeAccessibilityLabel, close)
+        XCTAssertEqual(SystemMessageView(title: "Address expired", closeAccessibilityLabel: nil, onClose: {}).closeAccessibilityLabel, close)
     }
 
     func testTheHostNamesTheCloseButton() {
-        let message = SystemMessageView(title: "Address expired", closeLabel: Text("Dismiss address notice"), onClose: {})
+        let message = SystemMessageView(title: "Address expired", closeAccessibilityLabel: Text("Dismiss address notice"), onClose: {})
 
-        XCTAssertEqual(message.closeLabel, Text("Dismiss address notice"))
+        XCTAssertEqual(message.closeAccessibilityLabel, Text("Dismiss address notice"))
     }
 
     func testBothInitializersStoreTheSameContent() {
@@ -46,7 +46,7 @@ final class SystemMessageViewAccessibilityTests: XCTestCase {
             title: "Address expired", subtitle: "Generate a new one.", icon: .system("clock"), backgroundColor: .red,
             buttonName: "Renew", onAction: { ran.append("renew") },
             secondaryButtonName: "Extend", onSecondaryAction: { ran.append("extend") },
-            closeLabel: Text("Dismiss"), onClose: { ran.append("close") }, buttonStyle: .plainBlue)
+            closeAccessibilityLabel: Text("Dismiss"), onClose: { ran.append("close") }, buttonStyle: .plainBlue)
 
         for message in [plain, labelled] {
             XCTAssertEqual(message.title, "Address expired")
@@ -67,14 +67,16 @@ final class SystemMessageViewAccessibilityTests: XCTestCase {
 
     func testBothInitializersHaveTheSameDefaults() {
         let plain = SystemMessageView(title: "Address expired")
-        let labelled = SystemMessageView(title: "Address expired", closeLabel: nil)
+        let labelled = SystemMessageView(title: "Address expired", closeAccessibilityLabel: nil)
 
-        XCTAssertNil(labelled.subtitle)
-        XCTAssertNil(labelled.buttonName)
-        XCTAssertNil(labelled.onAction)
-        XCTAssertNil(labelled.secondaryButtonName)
-        XCTAssertNil(labelled.onSecondaryAction)
-        XCTAssertNil(labelled.onClose)
+        for message in [plain, labelled] {
+            XCTAssertNil(message.subtitle)
+            XCTAssertNil(message.buttonName)
+            XCTAssertNil(message.onAction)
+            XCTAssertNil(message.secondaryButtonName)
+            XCTAssertNil(message.onSecondaryAction)
+            XCTAssertNil(message.onClose)
+        }
         XCTAssertEqual(String(describing: labelled.icon), String(describing: plain.icon))
         XCTAssertEqual(labelled.backgroundColor, plain.backgroundColor)
         XCTAssertEqual(String(describing: labelled.buttonStyle), String(describing: plain.buttonStyle))

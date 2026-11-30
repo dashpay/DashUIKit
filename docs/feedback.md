@@ -64,14 +64,16 @@ SystemMessageView(
 The action buttons are regular `DashButton`s, so use the host to decide whether to show
 one or two of them.
 
-The close button reads "Close". Pass a `closeLabel:` (a `Text`, localized by the host) when
-another control on screen reads "Close" too, such as the header button of a `BottomSheet`
-around the message; `nil` keeps the default, and without an `onClose` the label has no
-effect. The label is also what Voice Control and UI tests find the button by:
+The close button reads "Close". Pass a `closeAccessibilityLabel:` when another control on
+screen reads "Close" too, such as the header button of a `BottomSheet` around the message;
+`nil` keeps the default, and without an `onClose` the label has no effect. It is a `Text`: a
+literal `Text("…")` is looked up in the app's main bundle, `Text("…", bundle: .module)` in a
+package's, and a `String` variable is read as is. The label is also what Voice Control and
+UI tests find the button by:
 
 ```swift
 SystemMessageView(title: addressExpired,
-                  closeLabel: Text("Dismiss address notice"),
+                  closeAccessibilityLabel: Text("Dismiss address notice"),
                   onClose: { /* dismiss */ })
 ```
 

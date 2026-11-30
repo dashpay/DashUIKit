@@ -32,7 +32,7 @@ public struct SystemMessageView: View {
     /// asks for something; a message that merely points somewhere else reads
     /// better with `.plainBlue`, which is a link rather than a call to action.
     public let buttonStyle: DashButtonStyle
-    let closeLabel: Text
+    let closeAccessibilityLabel: Text
 
     public init(
         title: String,
@@ -55,13 +55,13 @@ public struct SystemMessageView: View {
             onAction: onAction,
             secondaryButtonName: secondaryButtonName,
             onSecondaryAction: onSecondaryAction,
-            closeLabel: nil,
+            closeAccessibilityLabel: nil,
             onClose: onClose,
             buttonStyle: buttonStyle
         )
     }
 
-    /// `closeLabel` is what VoiceOver reads for the close button; `nil` keeps the
+    /// `closeAccessibilityLabel` is what VoiceOver reads for the close button; `nil` keeps the
     /// default "Close". Name the button when another control next to the message
     /// reads "Close" too, such as the header button of a `BottomSheet`. Without an
     /// `onClose` there is no close button, and the label has no effect.
@@ -74,7 +74,7 @@ public struct SystemMessageView: View {
         onAction: (() -> Void)? = nil,
         secondaryButtonName: String? = nil,
         onSecondaryAction: (() -> Void)? = nil,
-        closeLabel: Text?,
+        closeAccessibilityLabel: Text?,
         onClose: (() -> Void)? = nil,
         buttonStyle: DashButtonStyle = .filledBlue
     ) {
@@ -87,7 +87,7 @@ public struct SystemMessageView: View {
         self.onAction = onAction
         self.secondaryButtonName = secondaryButtonName
         self.onSecondaryAction = onSecondaryAction
-        self.closeLabel = closeLabel ?? Text(NSLocalizedString("Close", bundle: .module, comment: "DashUIKit"))
+        self.closeAccessibilityLabel = closeAccessibilityLabel ?? Text(NSLocalizedString("Close", bundle: .module, comment: "DashUIKit"))
         self.onClose = onClose
     }
 
@@ -148,7 +148,7 @@ public struct SystemMessageView: View {
                         .frame(width: 24, height: 24)
                         .contentShape(Rectangle())
                 }
-                .accessibilityLabel(closeLabel)
+                .accessibilityLabel(closeAccessibilityLabel)
             }
         }
         .padding(10)
@@ -205,7 +205,7 @@ public struct SystemMessageView: View {
 #Preview("Named close button") {
     SystemMessageView(
         title: "Address Expired",
-        closeLabel: Text("Dismiss address notice"),
+        closeAccessibilityLabel: Text("Dismiss address notice"),
         onClose: {}
     )
     .padding()
