@@ -62,6 +62,7 @@ public struct SystemMessageView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 30, height: 30)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: rendersPrimaryLink ? 6 : 20) {
                 VStack(alignment: .leading, spacing: 0) {

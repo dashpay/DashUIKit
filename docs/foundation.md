@@ -112,6 +112,16 @@ raw value is the imageset name: `DashIcon.Menu.send.source` is the `DashIconSour
 `.image` the plain `Image`. Inside the library, use these cases rather than
 `.custom(name, bundle:)`; CI rejects a package-bundle lookup whose name is not one literal.
 
+VoiceOver reads an image drawn with `Image(dash:)` on its own, a `.custom` one by its asset name;
+inside a button that has text the image is not part of the label. The components hide the icon
+that only decorates their text: the leading icon of `MenuItem`, `RadioButtonRow` and
+`ConverterCard`, the icon of `SheetFeature` and `SystemMessageView`, the main `icon` of
+`TransactionView`, and the magnifying glass of `SearchBar`. Still read outside a button: an icon
+that can carry information of its own (`MenuItemInfo.icon`, `TransactionView.secondaryIcon` and
+`amountAccessorySystemImage`, the Dash symbol after an amount, the success and error illustrations)
+and an image you pass in a view slot. An icon that is hidden cannot say anything its text does not:
+put the severity of a `SystemMessageView` into its title or subtitle.
+
 Many components accept a `DashIconSource?` directly (`DashButton.leadingIcon`,
 `MenuItem.leadingIcon`, `RadioButtonRow.icon`, …).
 

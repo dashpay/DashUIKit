@@ -196,8 +196,7 @@ offer yet. The indicator still follows `isSelected`, so pass `false` for such an
 
 **Accessibility** — the row is one button, and the indicator image is not read. A radio row has
 the `isSelected` trait when selected. A checkbox row has `isToggle`, so it is on or off to
-VoiceOver, as a system `Toggle` is. The leading `icon` is not hidden: a `.custom` icon reads its
-asset name.
+VoiceOver, as a system `Toggle` is. The leading `icon` is hidden.
 
 ---
 
