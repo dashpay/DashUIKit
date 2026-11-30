@@ -176,7 +176,8 @@ XmarkIcon(size: 24, color: .white, lineWidth: 2)
 File `Components/Icons/CheckmarkIcon.swift` · public
 
 A code-drawn "✓" selection mark (a `Shape` stroking the polyline of a 15×12 SVG, round
-caps and joins). Backs `MenuItemAccessory.selection`.
+caps and joins). Backs `MenuItemAccessory.selection`. The tick is the
+same in right-to-left layouts.
 
 ```swift
 CheckmarkIcon(size: 24, color: .white, lineWidth: 3)
@@ -213,4 +214,7 @@ ChevronIcon(direction: .left, color: Color.dash.blue, lineWidth: 2)
 > Only the `.right` chevron is drawn; the rest are that glyph rotated, so all four share one
 > geometry and one line weight. The frame swaps axes with the rotation, so a `.up` / `.down`
 > chevron measures wider than tall and lays out without a gap beside it.
+>
+> `.left` and `.right` are named for a left-to-right layout and swap in a right-to-left one, so
+> a disclosure chevron needs no direction of its own; `.up` and `.down` do not change.
 

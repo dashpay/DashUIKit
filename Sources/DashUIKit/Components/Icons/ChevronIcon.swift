@@ -35,7 +35,9 @@ import SwiftUI
 /// the `#B0B6BC` at 90% the SVG strokes with.
 public struct ChevronIcon: View {
 
-    /// Where the chevron points.
+    /// Where the chevron points. `.left` and `.right` are named for a
+    /// left-to-right layout and swap in a right-to-left one; `.up` and `.down`
+    /// do not change.
     public enum Direction {
         case right
         case left
@@ -167,6 +169,17 @@ private struct ChevronShape: Shape {
     .padding()
     .background(Color.dash.primaryBackground)
     .preferredColorScheme(.dark)
+}
+
+#Preview("Right to left") {
+    VStack(spacing: 24) {
+        ChevronIcon(direction: .left)
+        ChevronIcon(direction: .right)
+        ChevronIcon(direction: .up)
+        ChevronIcon(direction: .down)
+    }
+    .padding()
+    .environment(\.layoutDirection, .rightToLeft)
 }
 
 #endif

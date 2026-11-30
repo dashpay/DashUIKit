@@ -290,6 +290,9 @@ private struct CriterionRow: View {
 /// aspect 0.832. Scaled to the right width it would draw about a tenth
 /// flatter than the design.
 private struct CheckShape: Shape {
+    /// A shape mirrors in a right-to-left layout unless told otherwise; a tick does not.
+    var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
+
     private static let viewBox: CGFloat = 19
     private static let points = [
         CGPoint(x: 6.78571, y: 9.94668),
@@ -397,6 +400,16 @@ private struct ExclamationShape: Shape {
     .padding(20)
     .background(Color.dash.secondaryBackground)
     .preferredColorScheme(.dark)
+}
+
+#Preview("Right to left") {
+    Criteria([
+        Criterion(text: "Between 3 and 23 characters", state: .met),
+        Criterion(text: "Letters, numbers and hyphens only", state: .blocking),
+    ])
+    .padding(20)
+    .background(Color.dash.secondaryBackground)
+    .environment(\.layoutDirection, .rightToLeft)
 }
 
 #endif
