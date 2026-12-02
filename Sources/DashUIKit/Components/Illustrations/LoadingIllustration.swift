@@ -61,11 +61,15 @@ public struct LoadingSpinner: View {
     public let color: Color
     /// Number of spokes in the ring.
     public let spokeCount: Int
-    /// Seconds for the bright head to travel once around the ring.
+    /// Seconds for the bright head to travel once around the ring. A step lasts at least
+    /// 1/60 s, so a ring of 12 spokes takes at least 0.2 s.
     public let duration: Double
 
     /// Index of the currently-brightest spoke; advances clockwise on each step.
     @State private var phase = 0
+    /// Called after each step with the new `phase`. For tests. Stepping keeps the closure it
+    /// started with until it restarts.
+    var onStep: ((Int) -> Void)?
 
     public init(size: CGFloat = 61.73, color: Color = defaultColor, spokeCount: Int = 12, duration: Double = 1) {
         self.size = size
@@ -92,11 +96,14 @@ public struct LoadingSpinner: View {
         .frame(width: size, height: size)
         // A task, and not a publisher made in `init`: a parent that re-renders makes a new
         // struct, while the task belongs to the view, from its appearance to its disappearance.
-        .task(id: Cadence(stepInterval: stepInterval, spokeCount: spokeCount)) {
+        // NaN is unequal to itself, so it would restart the task on every render.
+        .task(id: Cadence(stepInterval: stepInterval.isNaN ? .infinity : stepInterval, spokeCount: spokeCount)) {
             // `Duration` traps on a value that is not finite or too large: such a ring stands still.
             guard stepInterval.isFinite, stepInterval < 86_400 else { return }
-            // A floor, so that a zero duration does not spin the main actor.
-            let step = Duration.seconds(max(stepInterval, 0.001))
+            // A floor on the step, so that a short, zero or negative duration does not step
+            // the main actor more than 60 times a second.
+            let seconds = max(stepInterval, 1.0 / 60)
+            let step = Duration.seconds(seconds)
             var next = ContinuousClock.now
             while true {
                 // From the planned time, so that late wake-ups do not add up. Not in the past,
@@ -105,9 +112,10 @@ public struct LoadingSpinner: View {
                 try? await Task.sleep(until: next, clock: .continuous)
                 guard !Task.isCancelled else { return }
                 // Step the bright head one spoke clockwise; crossfade the opacities.
-                withAnimation(.linear(duration: stepInterval)) {
+                withAnimation(.linear(duration: seconds)) {
                     phase = (phase + 1) % spokeCount
                 }
+                onStep?(phase)
             }
         }
     }
@@ -122,7 +130,8 @@ public struct LoadingSpinner: View {
     /// (counter-clockwise) along the ring.
     private func opacity(for index: Int) -> Double {
         guard spokeCount > 1 else { return 0.75 }
-        let distanceFromHead = (index - phase + spokeCount) % spokeCount
+        // `phase` may still count the spokes of a larger ring until the next step.
+        let distanceFromHead = (index - phase % spokeCount + spokeCount) % spokeCount
         return 0.2 + 0.55 * (1 - Double(distanceFromHead) / Double(spokeCount - 1))
     }
 }
