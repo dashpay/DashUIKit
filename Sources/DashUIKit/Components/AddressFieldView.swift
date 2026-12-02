@@ -101,15 +101,28 @@ public struct AddressFieldView<Accessory: View>: View {
                 Text(label)
                     .dashFont(.footnoteMedium)
                     .foregroundStyle(contentColor)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        if !isDisabled { isTextFieldFocused = true }
-                    }
+                    // Lets a tap on the text reach the focus tap behind the
+                    // row. While disabled the text stays hittable, so a host's
+                    // own gesture still sees a tap on it.
+                    .allowsHitTesting(isDisabled)
+
+                Spacer(minLength: 0)
 
                 accessory
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // The tap that focuses the field sits behind the row, so it adds
+            // nothing to the layout or to the accessibility tree. It is gone
+            // while the field is disabled, so the row then takes no tap of
+            // its own.
+            .background {
+                if !isDisabled {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { isTextFieldFocused = true }
+                        .accessibilityHidden(true)
+                }
+            }
 
             HStack(alignment: .center, spacing: Layout.hSpacing) {
                 textField
@@ -203,8 +216,10 @@ public extension AddressFieldView where Accessory == EmptyView {
 
 public extension AddressFieldView {
     /// Sets the accessibility identifier of the text field alone. An
-    /// `.accessibilityIdentifier(_:)` on the whole view, or on a stack around it,
-    /// lands on the label, the field and the buttons alike, and replaces this one.
+    /// `.accessibilityIdentifier(_:)` on the whole view, or on a stack around
+    /// it, lands on the label, the field and the buttons alike, and replaces
+    /// this one, unless that view or stack keeps its children as separate
+    /// elements with `.accessibilityElement(children: .contain)`.
     func fieldIdentifier(_ identifier: String) -> Self {
         var copy = self
         copy.fieldIdentifier = identifier
