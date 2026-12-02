@@ -30,6 +30,13 @@ final class ToastAccessibilityTests: XCTestCase {
         XCTAssertEqual(Toast(style: .info, message: "Heads up", dismissAccessibilityLabel: nil, onDismiss: {}).dismissAccessibilityLabel, close)
     }
 
+    /// Every initializer passes the message's label on: the host's, or the message itself.
+    func testEveryInitializerKeepsTheMessageLabel() {
+        XCTAssertEqual(Toast(style: .info, message: "Heads up", onDismiss: {}).accessibilityLabel, Text(verbatim: "Heads up"))
+        XCTAssertEqual(Toast(style: .info, message: "Heads up", accessibilityLabel: Text("Info, heads up"), onDismiss: {}).accessibilityLabel, Text("Info, heads up"))
+        XCTAssertEqual(Toast(style: .info, message: "Heads up", dismissAccessibilityLabel: nil, onDismiss: {}).accessibilityLabel, Text(verbatim: "Heads up"))
+    }
+
     func testTheHostNamesTheDismissButton() {
         let toast = Toast(style: .info, message: "Heads up", dismissAccessibilityLabel: Text("Dismiss notice"), onDismiss: {})
 

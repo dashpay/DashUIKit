@@ -58,6 +58,8 @@ public struct Toast: View {
     let dismissAccessibilityLabel: Text
     private let onDismiss: (() -> Void)?
 
+    /// With `onDismiss` the toast has a dismiss button that reads "Close", in English: the
+    /// package ships no translations. `dismissAccessibilityLabel:` names it.
     public init(
         style: ToastStyle,
         message: String,
@@ -82,8 +84,10 @@ public struct Toast: View {
 
     /// `dismissAccessibilityLabel` is what VoiceOver reads for the dismiss button; `nil` keeps
     /// the default "Close". Name the button when another control next to the toast
-    /// reads "Close" too, such as the header button of a `BottomSheet`. Without an
-    /// `accessibilityLabel` VoiceOver reads `message`.
+    /// reads "Close" too, such as the header button of a `BottomSheet`, or when the host
+    /// is localized: the package ships no translations. Without `onDismiss` there is no
+    /// button, and the label is not used. Without an `accessibilityLabel` VoiceOver
+    /// reads `message`.
     public init(
         style: ToastStyle,
         message: String,
