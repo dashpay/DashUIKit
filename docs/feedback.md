@@ -38,6 +38,19 @@ Toast(style: .error, message: paymentFailed,
       accessibilityLabel: Text("Error, \(paymentFailed)")) // key "Error, %@"
 ```
 
+The dismiss button reads "Close", in English whatever the language: DashUIKit ships no
+translations. Pass a `dismissAccessibilityLabel:` (a `Text`, localized by the host in the same
+way) when the host is localized, or when another control on screen reads "Close" too, such as
+the header button of a `BottomSheet` under the toast; `nil` keeps the default. Without
+`onDismiss` there is no button, and the label is not used. The label is also what Voice
+Control and UI tests find the button by:
+
+```swift
+Toast(style: .info, message: anotherRequestArrived,
+      dismissAccessibilityLabel: Text("Dismiss request notice"),
+      onDismiss: { /* hide */ })
+```
+
 This is just the toast *view* — presentation/animation/auto-dismiss timing is the host's
 responsibility (e.g. overlay it and drive visibility yourself).
 
