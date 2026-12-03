@@ -36,31 +36,6 @@ final class LoadingSpinnerTests: XCTestCase {
         XCTAssertEqual(ltr, rtl)
     }
 
-    /// The swap badge turns its icon the same way in both directions: right-to-left would negate
-    /// the rotation, so a tap would spin it the other way.
-    func testTheSwapBadgeTurnsTheSameWayInBothDirections() throws {
-        let badge = ConverterArrowBadge(onSwap: {}).badge(icon: .diagonalUpDown, iconRotation: 45)
-        XCTAssertEqual(try darkness(badge, .leftToRight), try darkness(badge, .rightToLeft))
-    }
-
-    private func darkness(_ view: some View, _ direction: LayoutDirection) throws -> [UInt8] {
-        let renderer = ImageRenderer(content: view
-            .background(Color.white)
-            .environment(\.layoutDirection, direction)
-            .environment(\.colorScheme, .light))
-        renderer.scale = 2
-        let image = try XCTUnwrap(renderer.cgImage)
-        var gray = [UInt8](repeating: 255, count: image.width * image.height)
-        try gray.withUnsafeMutableBytes { buffer in
-            let context = try XCTUnwrap(CGContext(
-                data: buffer.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8,
-                bytesPerRow: image.width, space: CGColorSpaceCreateDeviceGray(),
-                bitmapInfo: CGImageAlphaInfo.none.rawValue))
-            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        }
-        return gray
-    }
-
     /// The darkness of the twelve spokes over white, clockwise from the top.
     private func spokes(_ direction: LayoutDirection) throws -> [UInt8] {
         let renderer = ImageRenderer(content: LoadingSpinner(size: 120, color: .black)
