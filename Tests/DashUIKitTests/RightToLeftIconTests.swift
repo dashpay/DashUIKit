@@ -24,13 +24,16 @@ import XCTest
 @MainActor
 final class RightToLeftIconTests: XCTestCase {
 
+    /// `Layout.markBox` of `Criteria`, private there: the mark's box at the leading edge.
+    private let criteriaMarkBox = 26
+
     func testTheCheckmarkIconIsTheSameInBothDirections() throws {
         try assertSame(CheckmarkIcon(size: 40, color: .black, lineWidth: 4), columns: 40)
     }
 
     func testTheMetMarkIsTheSameInBothDirections() throws {
         // The mark box, at the leading edge; the text does not count.
-        try assertSame(Criteria([Criterion(text: "Rule", state: .met)]).frame(width: 200), columns: 26)
+        try assertSame(Criteria([Criterion(text: "Rule", state: .met)]).frame(width: 200), columns: criteriaMarkBox)
     }
 
     func testTheCrossIsTheSameInBothDirections() throws {
@@ -38,7 +41,7 @@ final class RightToLeftIconTests: XCTestCase {
     }
 
     func testTheFailedMarkIsTheSameInBothDirections() throws {
-        try assertSame(Criteria([Criterion(text: "Rule", state: .failed)]).frame(width: 200), columns: 26)
+        try assertSame(Criteria([Criterion(text: "Rule", state: .failed)]).frame(width: 200), columns: criteriaMarkBox)
     }
 
     func testTheInfoGlyphIsTheSameInBothDirections() throws {
@@ -48,7 +51,7 @@ final class RightToLeftIconTests: XCTestCase {
     /// Drawn symmetric, so there is no asymmetry to look for.
     func testTheWarningMarkIsTheSameInBothDirections() throws {
         try assertSame(
-            Criteria([Criterion(text: "Rule", state: .warning)]).frame(width: 200), columns: 26, symmetric: true)
+            Criteria([Criterion(text: "Rule", state: .warning)]).frame(width: 200), columns: criteriaMarkBox, symmetric: true)
     }
 
     /// `.left` and `.right` swap; `.up` and `.down` keep pointing the same way.
@@ -58,7 +61,8 @@ final class RightToLeftIconTests: XCTestCase {
             let ltr = try render(chevron, .leftToRight)
             let rtl = try render(chevron, .rightToLeft)
             guard ltr.width == rtl.width, ltr.height == rtl.height else {
-                return XCTFail("The sizes differ: \(direction)")
+                XCTFail("The sizes differ: \(direction)")
+                continue
             }
             var drawn = 0, differing = 0
             for y in 0..<ltr.height {
