@@ -170,8 +170,9 @@ Sheet chrome to put **inside** a SwiftUI `.sheet { }`: a grabber, a `NavigationB
 The header's back and close buttons carry the fixed identifiers `navigationbar-back` and
 `navigationbar-close`. When one sheet is presented over another, name the inner sheet's buttons
 with `.bottomSheetHeaderIdentifiers(back:close:)`, so each identifier has one match in a UI test.
-It reaches a sheet built by `BottomSheet.selfSizing(…)` as well, and `nil` keeps a button's fixed
-identifier. A sheet presented from inside a named one inherits the names, so give it its own:
+It reaches a sheet built by `BottomSheet.selfSizing(…)` as well. A button you do not name keeps a
+name set further up, or its fixed identifier. The names stop at the sheet, so one presented from its
+content keeps its own:
 
 ```swift
 .sheet(isPresented: $showsDetails) {
@@ -179,6 +180,9 @@ identifier. A sheet presented from inside a named one inherits the names, so giv
         .bottomSheetHeaderIdentifiers(close: "details-close")
 }
 ```
+
+The names pass through SwiftUI's `.sheet` and `.fullScreenCover`, not into a `BottomSheet` that a
+UIKit controller presents in a `UIHostingController`; apply the modifier inside the hosted view.
 
 The content sits directly in the sheet: `BottomSheet` provides no navigation container, so a
 `NavigationLink` in the content does not push, and a UIKit view controller wrapped in the
