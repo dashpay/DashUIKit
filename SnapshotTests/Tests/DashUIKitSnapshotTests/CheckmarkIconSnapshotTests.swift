@@ -34,5 +34,16 @@ final class CheckmarkIconSnapshotTests: XCTestCase {
         .frame(maxWidth: .infinity, alignment: .leading)
         try assertComponentSnapshots(of: view, named: "variants")
     }
+
+    /// Not mirrored: the tick leans the same way.
+    func testRightToLeft() throws {
+        let view = HStack(spacing: 24) {
+            CheckmarkIcon()
+            CheckmarkIcon(size: 40, color: Color.dash.green, lineWidth: 4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .environment(\.layoutDirection, .rightToLeft)
+        try assertComponentSnapshots(of: view, named: "right-to-left")
+    }
 }
 #endif

@@ -34,5 +34,16 @@ final class XmarkIconSnapshotTests: XCTestCase {
         .frame(maxWidth: .infinity, alignment: .leading)
         try assertComponentSnapshots(of: view, named: "variants")
     }
+
+    /// Not mirrored: the cross stays where it is in its box.
+    func testRightToLeft() throws {
+        let view = HStack(spacing: 24) {
+            XmarkIcon()
+            XmarkIcon(size: 40, color: Color.dash.red, lineWidth: 3)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .environment(\.layoutDirection, .rightToLeft)
+        try assertComponentSnapshots(of: view, named: "right-to-left")
+    }
 }
 #endif

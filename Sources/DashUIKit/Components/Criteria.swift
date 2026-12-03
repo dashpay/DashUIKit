@@ -290,6 +290,10 @@ private struct CriterionRow: View {
 /// aspect 0.832. Scaled to the right width it would draw about a tenth
 /// flatter than the design.
 private struct CheckShape: Shape {
+    /// Each shape here declares how it behaves in a right-to-left layout: the default is not
+    /// the same on every toolchain. A tick never mirrors.
+    var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
+
     private static let viewBox: CGFloat = 19
     private static let points = [
         CGPoint(x: 6.78571, y: 9.94668),
@@ -318,6 +322,10 @@ private struct CheckShape: Shape {
 /// drawn to match their weight and proportions in the same 19-unit box. Swap
 /// it for the artwork once the design system has it.
 private struct ExclamationShape: Shape {
+    /// Each shape here declares how it behaves in a right-to-left layout: the default is not
+    /// the same on every toolchain. An exclamation never mirrors.
+    var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
+
     private static let viewBox: CGFloat = 19
     /// The stem, top to bottom, and then the dot as a zero-length segment the
     /// round cap turns into a circle — the same trick the source SVGs use.
@@ -397,6 +405,16 @@ private struct ExclamationShape: Shape {
     .padding(20)
     .background(Color.dash.secondaryBackground)
     .preferredColorScheme(.dark)
+}
+
+#Preview("Right to left") {
+    Criteria([
+        Criterion(text: "Between 3 and 23 characters", state: .met),
+        Criterion(text: "Letters, numbers and hyphens only", state: .blocking),
+    ])
+    .padding(20)
+    .background(Color.dash.secondaryBackground)
+    .environment(\.layoutDirection, .rightToLeft)
 }
 
 #endif

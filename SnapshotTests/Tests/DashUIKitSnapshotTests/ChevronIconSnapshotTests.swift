@@ -46,5 +46,17 @@ final class ChevronIconSnapshotTests: XCTestCase {
         .frame(maxWidth: .infinity, alignment: .leading)
         try assertComponentSnapshots(of: view, named: "bounds")
     }
+
+    /// Mirrored: left and right swap, up and down keep pointing the same way.
+    func testRightToLeft() throws {
+        let view = HStack(spacing: 24) {
+            ForEach(Self.directions, id: \.self) { direction in
+                ChevronIcon(direction: direction, size: 40, color: Color.dash.blue, lineWidth: 4)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .environment(\.layoutDirection, .rightToLeft)
+        try assertComponentSnapshots(of: view, named: "right-to-left")
+    }
 }
 #endif

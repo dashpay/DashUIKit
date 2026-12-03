@@ -57,6 +57,10 @@ public struct CheckmarkIcon: View {
 /// The tick polyline, normalized from the 15×12 source viewBox so it keeps its
 /// proportions at any size.
 private struct CheckmarkShape: Shape {
+    /// Each shape here declares how it behaves in a right-to-left layout: the default is not
+    /// the same on every toolchain. A tick never mirrors.
+    var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
+
     private static let viewBox = CGSize(width: 15, height: 12)
 
     /// Height per unit of width — `CheckmarkIcon` sizes by width.
@@ -95,6 +99,12 @@ private struct CheckmarkShape: Shape {
         CheckmarkIcon(size: 40, color: Color.dash.green, lineWidth: 4)
     }
     .padding()
+}
+
+#Preview("Right to left") {
+    CheckmarkIcon(size: 40, color: Color.dash.green, lineWidth: 4)
+        .padding()
+        .environment(\.layoutDirection, .rightToLeft)
 }
 
 #endif

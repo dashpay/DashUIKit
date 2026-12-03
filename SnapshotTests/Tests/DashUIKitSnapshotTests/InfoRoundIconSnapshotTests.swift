@@ -34,5 +34,16 @@ final class InfoRoundIconSnapshotTests: XCTestCase {
         .frame(maxWidth: .infinity, alignment: .leading)
         try assertComponentSnapshots(of: view, named: "sizes-colours")
     }
+
+    /// Not mirrored: the glyph stays where it is on the disc.
+    func testRightToLeft() throws {
+        let view = HStack(spacing: 24) {
+            InfoRoundIcon()
+            InfoRoundIcon(size: 44)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .environment(\.layoutDirection, .rightToLeft)
+        try assertComponentSnapshots(of: view, named: "right-to-left")
+    }
 }
 #endif
