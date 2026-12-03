@@ -129,6 +129,7 @@ public struct Toast: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(dismissAccessibilityLabel)
+                .accessibilityIdentifier(ControlIdentifier.toastClose.rawValue)
             }
         }
         .padding(.leading, 12)

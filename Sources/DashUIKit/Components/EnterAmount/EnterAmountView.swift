@@ -237,6 +237,7 @@ public struct EnterAmountView: View {
                     .foregroundStyle(Color.dash.blue)
             }
         }
+        .accessibilityIdentifier(ControlIdentifier.enterAmountMax.rawValue)
     }
 
     private var amountView: some View {

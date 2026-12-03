@@ -88,6 +88,7 @@ public struct SearchBar: View {
                 }
             )
             .accessibilityLabel(Text(NSLocalizedString("Clear", bundle: .module, comment: "DashUIKit")))
+            .accessibilityIdentifier(ControlIdentifier.searchBarClear.rawValue)
         }
     }
 
@@ -105,6 +106,7 @@ public struct SearchBar: View {
             }
         )
         .tint(Color.dash.primaryText)
+        .accessibilityIdentifier(ControlIdentifier.searchBarCancel.rawValue)
     }
 
     private var searchField: some View {

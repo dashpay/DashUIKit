@@ -88,6 +88,7 @@ public struct FilterBar<Replacement: View>: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text(filterAccessibilityLabel
                 ?? NSLocalizedString("Filters", bundle: .module, comment: "DashUIKit")))
+            .accessibilityIdentifier(ControlIdentifier.filterBarFilter.rawValue)
             // Title and value as two phrases, so the host's own title keeps its
             // word order in any language.
             .accessibilityValue(Text(captionTitle + ", " + value))

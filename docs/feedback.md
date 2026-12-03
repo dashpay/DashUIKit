@@ -42,8 +42,9 @@ The dismiss button reads "Close", in English whatever the language: DashUIKit sh
 translations. Pass a `dismissAccessibilityLabel:` (a `Text`, localized by the host in the same
 way) when the host is localized, or when another control on screen reads "Close" too, such as
 the header button of a `BottomSheet` under the toast; `nil` keeps the default. Without
-`onDismiss` there is no button, and the label is not used. The label is also what Voice
-Control and UI tests find the button by:
+`onDismiss` there is no button, and the label is not used. UI tests find the button by its
+accessibility identifier, `toast-close`, which does not change with the language; Voice Control
+finds it by its label:
 
 ```swift
 Toast(style: .info, message: anotherRequestArrived,
@@ -81,8 +82,9 @@ The close button reads "Close". Pass a `closeAccessibilityLabel:` when another c
 screen reads "Close" too, such as the header button of a `BottomSheet` around the message;
 `nil` keeps the default, and without an `onClose` the label has no effect. It is a `Text`: a
 literal `Text("…")` is looked up in the app's main bundle, `Text("…", bundle: .module)` in a
-package's, and a `String` variable is read as is. The label is also what Voice Control and
-UI tests find the button by:
+package's, and a `String` variable is read as is. UI tests find the button by its
+accessibility identifier, `systemmessage-close`, which does not change with the language; Voice
+Control finds it by its label:
 
 ```swift
 SystemMessageView(title: addressExpired,

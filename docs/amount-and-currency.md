@@ -63,6 +63,10 @@ amount stack, trailing (switcher or spacer) — with equal fixed side widths so 
 stays truly centered regardless of which controls are present. All amounts are **strings
 the host formats**; the component never does currency math.
 
+UI tests find the Max button by its accessibility identifier `enteramount-max`, the dual-swap
+amounts (one element that swaps them) by `enteramount-swap`, and the currency chevrons of the
+`SwapAmountView` inside by theirs (below).
+
 ---
 
 ## SwapAmountView
@@ -86,6 +90,10 @@ SwapAmountView(
     onPaste: nil                  // long-press to paste
 )
 ```
+
+UI tests find the currency chevron by its accessibility identifier `swapamount-currency`, and
+the secondary line's chevron by `swapamount-secondary-currency`; neither changes with the
+language. The secondary chevron is drawn in the animated mode only (`swapAnimationKey` set).
 
 Two modes:
 

@@ -241,6 +241,7 @@ extension AddressFieldView {
             style: .plainBlue,
             action: { onPaste?() }
         )
+        .accessibilityIdentifier(ControlIdentifier.addressFieldPaste.rawValue)
     }
 
     private var textField: some View {
@@ -282,6 +283,7 @@ extension AddressFieldView {
                             .frame(width: Layout.iconSize, height: Layout.iconSize)
                     }
                     .accessibilityLabel(NSLocalizedString("Scan QR code", bundle: .module, comment: "DashUIKit"))
+                    .accessibilityIdentifier(ControlIdentifier.addressFieldScan.rawValue)
                 }
             } else if showsClearButton {
                 Button(action: { text = "" }) {
@@ -293,6 +295,7 @@ extension AddressFieldView {
                         .frame(width: 11, height: 11)
                 }
                 .accessibilityLabel(NSLocalizedString("Clear address", bundle: .module, comment: "DashUIKit"))
+                .accessibilityIdentifier(ControlIdentifier.addressFieldClear.rawValue)
             }
         }
         // The tap area is reserved rather than sized to whichever control is

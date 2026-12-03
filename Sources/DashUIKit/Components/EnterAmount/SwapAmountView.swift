@@ -178,6 +178,7 @@ public struct SwapAmountView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(NSLocalizedString("Select currency", bundle: .module, comment: "DashUIKit")))
                 .accessibilityValue(Text(currencyAccessibilityValue))
+                .accessibilityIdentifier(ControlIdentifier.swapAmountCurrency.rawValue)
             }
         }
         .scaleToFitWidth()
@@ -402,6 +403,7 @@ private struct AnimatedSwapLayout: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(NSLocalizedString("Select currency", bundle: .module, comment: "DashUIKit")))
                     .accessibilityValue(Text(secondaryCurrencyAccessibilityValue))
+                    .accessibilityIdentifier(ControlIdentifier.swapAmountSecondaryCurrency.rawValue)
                 }
             }
             .foregroundStyle(fontPrimary ? Color.dash.tertiaryText : Color.dash.primaryText)

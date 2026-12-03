@@ -179,10 +179,22 @@ public enum NavigationBarElement: String, CaseIterable {
     /// `navigationbar-back`, `navigationbar-close`, `navigationbar-plus` or
     /// `navigationbar-info`, whatever the language.
     public func button(action: @escaping () -> Void) -> some View {
+        button(accessibilityIdentifier: nil, action: action)
+    }
+
+    /// The element as a button with the host's accessibility identifier, for a screen that
+    /// shows two of the same button: a `BottomSheet` header's close over a screen with its
+    /// own, say. `nil` keeps the element's fixed identifier.
+    public func button(accessibilityIdentifier: String?, action: @escaping () -> Void) -> some View {
         NavigationBarButton(accessibilityLabel: Text(accessibilityLabelText), action: action) {
             icon
         }
-        .accessibilityIdentifier(accessibilityIdentifier)
+        .accessibilityIdentifier(self.accessibilityIdentifier(accessibilityIdentifier))
+    }
+
+    /// The host's identifier, or the element's own.
+    func accessibilityIdentifier(_ override: String?) -> String {
+        override ?? accessibilityIdentifier
     }
 
     /// The button's accessibility identifier: a handle for UI tests that does

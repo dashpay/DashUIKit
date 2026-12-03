@@ -95,7 +95,8 @@ File `Components/ConverterCard/ConverterCard.swift`
 
 A two-row source/destination card with a seam-centered arrow badge. Each row is wrapped
 in shared card chrome; passing `onSwap` makes the badge tappable and rotates the arrow,
-omitting it leaves a static down arrow.
+omitting it leaves a static down arrow. UI tests find the tappable badge by its accessibility
+identifier, `convertercard-swap`.
 
 ```swift
 ConverterCard(

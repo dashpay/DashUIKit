@@ -150,6 +150,7 @@ public struct SystemMessageView: View {
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel(closeAccessibilityLabel)
+                .accessibilityIdentifier(ControlIdentifier.systemMessageClose.rawValue)
             }
         }
         .padding(10)
