@@ -57,6 +57,9 @@ public extension Image {
                 DashIcon.NavigationBar.back.image
                 DashIcon.Menu.logout.image
                 DashIcon.Features.selectedList.image
+                DashIcon.Menu.masternodeKeys.image
+                DashIcon.Menu.file.image
+                DashIcon.Menu.addressBook.image
             }
             .environment(\.layoutDirection, direction)
         }

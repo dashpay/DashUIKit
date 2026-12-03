@@ -112,10 +112,11 @@ raw value is the imageset name: `DashIcon.Menu.send.source` is the `DashIconSour
 `.image` the plain `Image`. Inside the library, use these cases rather than
 `.custom(name, bundle:)`; CI rejects a package-bundle lookup whose name is not one literal.
 
-Four bundled icons follow the reading direction and mirror in a right-to-left layout:
-`DashIcon.NavigationBar.back`, `DashIcon.Menu.logout`, `DashIcon.Features.selectedList` and
-`DashIcon.Menu.masternodeKeys` (its lines of text are flush with the leading edge). Do not flip
-them again in the host. The other bundled icons are drawn the same in both directions, among them
+Six bundled icons follow the reading direction and mirror in a right-to-left layout:
+`DashIcon.NavigationBar.back`, `DashIcon.Menu.logout`, `DashIcon.Features.selectedList`,
+`DashIcon.Menu.masternodeKeys` and `DashIcon.Menu.file` (their lines of text are flush with the
+leading edge, the file's folded corner on the trailing side), and `DashIcon.Menu.addressBook`
+(its spine on the leading side). Do not flip them again in the host. The other bundled icons are drawn the same in both directions, among them
 `DashIcon.Transaction.mixing`, whose arrows stand for shuffling rather than a direction, and
 `DashIcon.Menu.sendAddress`, a paper plane drawn the same way in every language, like the
 system's send symbol.
