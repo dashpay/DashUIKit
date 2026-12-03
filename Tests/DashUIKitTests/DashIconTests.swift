@@ -24,36 +24,11 @@ final class DashIconTests: XCTestCase {
 
     /// Every case names an imageset that ships in the package bundle, so a
     /// raw value that drifts from the catalog fails here, not as a blank image.
-    /// One line per group in `Foundation/Icon_DashUI.swift`: add a new group here.
     func testEveryCaseResolvesInThePackageBundle() {
-        assertResolves(DashIcon.Common.self)
-        assertResolves(DashIcon.Icons.self)
-        assertResolves(DashIcon.Illustrations.self)
-        assertResolves(DashIcon.Features.self)
-        assertResolves(DashIcon.Checkbox.self)
-        assertResolves(DashIcon.SegmentedControl.self)
-        assertResolves(DashIcon.SearchBar.self)
-        assertResolves(DashIcon.Menu.self)
-        assertResolves(DashIcon.NavigationBar.self)
-        assertResolves(DashIcon.SystemMessage.self)
-        assertResolves(DashIcon.Toast.self)
-        assertResolves(DashIcon.Voting.self)
-        assertResolves(DashIcon.Other.self)
-        assertResolves(DashIcon.AdditionalInfo.self)
-        assertResolves(DashIcon.Transaction.self)
-    }
-
-    private func assertResolves<Group: CaseIterable & DashIconAsset>(
-        _ group: Group.Type,
-        file: StaticString = #filePath,
-        line: UInt = #line
-    ) {
-        for icon in group.allCases {
+        for icon in DashIconGroups.all.joined() {
             XCTAssertNotNil(
                 UIImage(named: icon.assetName, in: .dashUIKit, compatibleWith: nil),
-                "\(group).\(icon) → \"\(icon.assetName)\"",
-                file: file,
-                line: line
+                "\(type(of: icon)).\(icon) → \"\(icon.assetName)\""
             )
         }
     }
