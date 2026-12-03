@@ -34,6 +34,8 @@ private enum Layout {
     static let ringWidth: CGFloat = 3
 }
 
+/// UI tests find its buttons by their accessibility identifiers: `addressfield-scan`,
+/// `addressfield-clear` and `addressfield-paste`. `fieldIdentifier(_:)` names the text field.
 public struct AddressFieldView<Accessory: View>: View {
 
     @Binding private var text: String

@@ -27,6 +27,8 @@ import SwiftUI
 ///
 /// A row given an `onTap` becomes a button and grows a trailing chevron, so a
 /// row that opens a picker reads as one at rest.
+///
+/// UI tests find the swap badge by its accessibility identifier, `convertercard-swap`.
 public struct ConverterCard: View {
 
     private enum Layout {

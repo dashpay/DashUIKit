@@ -59,8 +59,8 @@ Convenience initializers let you omit any slot (e.g. only `leading`, or `central
   them your own with `.accessibilityIdentifier(_:)`.
 - `.button(accessibilityIdentifier:action:)` — the same button with your identifier in place of
   the fixed one, for a screen that shows two of the same element: name the close button of a
-  screen that a `BottomSheet` with its own close can cover, and each has one match. `nil` keeps
-  the fixed identifier. An `.accessibilityIdentifier(_:)` on the returned view replaces the
+  screen that a `BottomSheet` with its own close can cover, and each has one match. `nil` or an
+  empty string keeps the fixed identifier. An `.accessibilityIdentifier(_:)` on the returned view replaces the
   fixed one as well, as on any ancestor (above); the parameter says so at the call.
 
 ### Custom circle actions

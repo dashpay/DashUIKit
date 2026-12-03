@@ -47,6 +47,8 @@ import SwiftUI
 ///     showFilters = true
 /// }
 /// ```
+///
+/// UI tests find the filter button by its accessibility identifier, `filterbar-filter`.
 public struct FilterBar<Replacement: View>: View {
 
     let value: String

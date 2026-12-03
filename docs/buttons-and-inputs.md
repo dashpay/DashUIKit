@@ -105,8 +105,8 @@ Behavior:
 
 Default placeholder is the localized "Search". Background uses `Color.dash.searchBackground`.
 
-UI tests find the clear button by its accessibility identifier `searchbar-clear`, and Cancel by
-`searchbar-cancel`; neither changes with the language.
+UI tests find the field by its accessibility identifier `searchbar-field`, the clear button by
+`searchbar-clear` and Cancel by `searchbar-cancel`; none changes with the language.
 
 ---
 
@@ -360,7 +360,10 @@ empty), the key grid, then the action button, 20 pt apart.
   from the edge on a 34 pt inset), while the design frame shows 40 pt from its bottom.
 - **Keys:** three equal columns 5 pt apart, rows 50 pt tall with no gap between them; the
   whole key is the tap target. Digits and the decimal separator use Title 3 (medium) in
-  primary text; delete is the `delete.left` symbol drawn about 18.5 × 15.9 pt.
+  primary text; delete is the `delete.left` symbol drawn about 18.5 × 15.9 pt. UI tests find
+  delete by its accessibility identifier `numerickeyboard-delete` and the decimal separator by
+  `numerickeyboard-decimal`, since their labels change with the language; the digits by their
+  labels.
 - **Button:** a large `filledBlue` `DashButton`, full width less 20 pt on each side (40 pt
   from the panel edges).
 

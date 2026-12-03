@@ -28,6 +28,7 @@ final class ControlIdentifierTests: XCTestCase {
             .systemMessageClose: "systemmessage-close",
             .searchBarClear: "searchbar-clear",
             .searchBarCancel: "searchbar-cancel",
+            .searchBarField: "searchbar-field",
             .addressFieldScan: "addressfield-scan",
             .addressFieldClear: "addressfield-clear",
             .addressFieldPaste: "addressfield-paste",
@@ -37,6 +38,8 @@ final class ControlIdentifierTests: XCTestCase {
             .swapAmountCurrency: "swapamount-currency",
             .swapAmountSecondaryCurrency: "swapamount-secondary-currency",
             .converterCardSwap: "convertercard-swap",
+            .numericKeyboardDelete: "numerickeyboard-delete",
+            .numericKeyboardDecimal: "numerickeyboard-decimal",
         ]
         XCTAssertEqual(Set(documented.keys), Set(ControlIdentifier.allCases))
         for (control, identifier) in documented {
@@ -56,6 +59,35 @@ final class ControlIdentifierTests: XCTestCase {
         for element in NavigationBarElement.allCases {
             XCTAssertEqual(element.accessibilityIdentifier(nil), element.accessibilityIdentifier, "\(element)")
             XCTAssertEqual(element.accessibilityIdentifier("screen-close"), "screen-close", "\(element)")
+            XCTAssertEqual(element.accessibilityIdentifier(""), element.accessibilityIdentifier, "\(element)")
+        }
+    }
+
+    /// The public overload hands the host's identifier to the button it returns.
+    func testTheButtonOverloadCarriesTheHostsIdentifier() {
+        var named = "", unnamed = ""
+        dump(NavigationBarElement.close.button(accessibilityIdentifier: "screen-close") {}, to: &named)
+        dump(NavigationBarElement.close.button(accessibilityIdentifier: nil) {}, to: &unnamed)
+        // Only the presence of the host's string: the fixed identifier is also the icon's
+        // asset name, so it is in both dumps.
+        XCTAssertTrue(named.contains("screen-close"))
+        XCTAssertFalse(unnamed.contains("screen-close"))
+    }
+
+    /// Delete and the decimal separator, whose labels change with the language, are named;
+    /// the digits are found by their labels.
+    func testTheKeyboardNamesTheKeysWhoseLabelsChange() {
+        for (locale, separator) in [(Locale(identifier: "en_US"), "."), (Locale(identifier: "de_DE"), ",")] {
+            XCTAssertEqual(
+                NumericKeyboardLocaleSupport.accessibilityIdentifier(forKey: separator, locale: locale),
+                "numerickeyboard-decimal", locale.identifier)
+            XCTAssertEqual(
+                NumericKeyboardLocaleSupport.accessibilityIdentifier(
+                    forKey: NumericKeyboardLocaleSupport.deleteKey, locale: locale),
+                "numerickeyboard-delete", locale.identifier)
+            for digit in (0...9).map(String.init) {
+                XCTAssertNil(NumericKeyboardLocaleSupport.accessibilityIdentifier(forKey: digit, locale: locale), digit)
+            }
         }
     }
 }

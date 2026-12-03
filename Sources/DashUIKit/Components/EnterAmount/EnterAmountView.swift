@@ -29,6 +29,8 @@ public enum EnterAmountStyle {
 
 // MARK: - EnterAmountView
 
+/// UI tests find the Max button by its accessibility identifier, `enteramount-max`, and the
+/// dual-swap amounts by `enteramount-swap`.
 public struct EnterAmountView: View {
 
     // MARK: State A (.single) — existing public API

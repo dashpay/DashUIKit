@@ -22,6 +22,8 @@ import UIKit
 
 // MARK: - SwapAmountView
 
+/// UI tests find the currency chevrons by their accessibility identifiers,
+/// `swapamount-currency` and `swapamount-secondary-currency`.
 public struct SwapAmountView: View {
 
     // MARK: Primary row props

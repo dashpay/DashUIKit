@@ -16,13 +16,14 @@
 //
 
 /// The accessibility identifiers of the controls DashUIKit names itself: handles for UI tests
-/// that do not change with the language, unlike the labels. Each control's docs list its
-/// identifier; the navigation bar's own buttons are named by `NavigationBarElement`.
+/// that do not change with the language, unlike the labels. Each component's doc comment and
+/// docs list its identifiers; the navigation bar's own buttons are named by `NavigationBarElement`.
 enum ControlIdentifier: String, CaseIterable {
     case toastClose = "toast-close"
     case systemMessageClose = "systemmessage-close"
     case searchBarClear = "searchbar-clear"
     case searchBarCancel = "searchbar-cancel"
+    case searchBarField = "searchbar-field"
     case addressFieldScan = "addressfield-scan"
     case addressFieldClear = "addressfield-clear"
     case addressFieldPaste = "addressfield-paste"
@@ -32,4 +33,6 @@ enum ControlIdentifier: String, CaseIterable {
     case swapAmountCurrency = "swapamount-currency"
     case swapAmountSecondaryCurrency = "swapamount-secondary-currency"
     case converterCardSwap = "convertercard-swap"
+    case numericKeyboardDelete = "numerickeyboard-delete"
+    case numericKeyboardDecimal = "numerickeyboard-decimal"
 }
