@@ -29,10 +29,10 @@ final class LoadingSpinnerTests: XCTestCase {
         // Otherwise a spinner drawn without its gradient would pass.
         XCTAssertEqual(Set(ltr).count, 12, "Each spoke has its own opacity")
         // One frame shows the direction only through the order of the tail: without this a
-        // ring pinned to right-to-left draws the same in both directions and passes. It pins
-        // today's order of `opacity(for:)`, which falls clockwise from the head; a change to
-        // that order changes this line with it.
-        XCTAssertEqual(ltr, ltr.sorted(by: >), "Clockwise from the head, at the top in the first frame")
+        // ring pinned to right-to-left draws the same in both directions and passes. The tail
+        // fades counter-clockwise from the head, behind it as it steps clockwise.
+        let fromHeadBackward = [ltr[0]] + ltr.dropFirst().reversed()
+        XCTAssertEqual(fromHeadBackward, fromHeadBackward.sorted(by: >), "Counter-clockwise from the head, at the top in the first frame")
         XCTAssertEqual(ltr, rtl)
     }
 

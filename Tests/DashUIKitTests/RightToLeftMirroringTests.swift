@@ -66,6 +66,22 @@ final class RightToLeftMirroringTests: XCTestCase {
         DashIcon.Menu.addressBook.assetName,
     ]
 
+    /// The swap badge turns its icon clockwise in both directions: right-to-left would negate the
+    /// rotation, so a tap would spin it the other way.
+    func testTheSwapBadgeTurnsClockwiseInBothDirections() throws {
+        let badge = ConverterArrowBadge(onSwap: {})
+        // A positive angle turns clockwise in a left-to-right layout.
+        let clockwise = try render(DashIcon.Common.diagonalUpDown.image.rotationEffect(.degrees(45)), .leftToRight)
+        let counterClockwise = try render(DashIcon.Common.diagonalUpDown.image.rotationEffect(.degrees(-45)), .leftToRight)
+        XCTAssertFalse(clockwise.darkness == counterClockwise.darkness, "The icon looks the same turned either way")
+        for direction in [LayoutDirection.leftToRight, .rightToLeft] {
+            let turned = try render(badge.turnedIcon(.diagonalUpDown, by: 45), direction)
+            XCTAssertGreaterThan(Set(turned.darkness).count, 1, "Nothing was drawn: \(direction)")
+            // Not `XCTAssertEqual`, which would print every pixel.
+            XCTAssertTrue(turned.darkness == clockwise.darkness, "Not turned clockwise: \(direction)")
+        }
+    }
+
     func testTheConverterCardDisclosureChevronMirrors() throws {
         let card = ConverterCard(
             fromItem: ConverterCardItem(icon: nil, title: "A", onTap: {}),
