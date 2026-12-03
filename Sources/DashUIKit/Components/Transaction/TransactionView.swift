@@ -154,6 +154,7 @@ public struct TransactionView: View {
             Image(dash: icon)
                 .resizable()
                 .scaledToFit()
+                .accessibilityHidden(true)
         } else {
             Color.clear
         }
