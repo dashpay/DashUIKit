@@ -94,6 +94,8 @@ public struct LoadingSpinner: View {
             }
         }
         .frame(width: size, height: size)
+        // Right-to-left negates the spokes' rotation, and the head would step counter-clockwise.
+        .environment(\.layoutDirection, .leftToRight)
         // A task, and not a publisher made in `init`: a parent that re-renders makes a new
         // struct, while the task belongs to the view, from its appearance to its disappearance.
         // NaN is unequal to itself, so it would restart the task on every render.
@@ -144,6 +146,8 @@ struct LoadingIllustration_Previews: PreviewProvider {
             LoadingIllustration()
             LoadingIllustration(size: 32, color: .red)
             LoadingSpinner(size: 24, color: .gray, spokeCount: 8, duration: 0.8)
+            LoadingSpinner()
+                .environment(\.layoutDirection, .rightToLeft)
         }
         .previewLayout(.sizeThatFits)
         .padding()
