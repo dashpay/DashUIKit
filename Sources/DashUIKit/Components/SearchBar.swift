@@ -18,7 +18,9 @@
 #if canImport(UIKit)
 import SwiftUI
 
-/// A search field whose cancel button slides in while it has focus.
+/// A search field whose cancel button slides in while it has focus. UI tests find the field,
+/// the clear button and Cancel by their accessibility identifiers: `searchbar-field`,
+/// `searchbar-clear` and `searchbar-cancel`.
 public struct SearchBar: View {
     private enum Layout {
         static let fieldHeight: CGFloat = 40
@@ -88,6 +90,7 @@ public struct SearchBar: View {
                 }
             )
             .accessibilityLabel(Text(NSLocalizedString("Clear", bundle: .module, comment: "DashUIKit")))
+            .accessibilityIdentifier(ControlIdentifier.searchBarClear.rawValue)
         }
     }
 
@@ -105,6 +108,7 @@ public struct SearchBar: View {
             }
         )
         .tint(Color.dash.primaryText)
+        .accessibilityIdentifier(ControlIdentifier.searchBarCancel.rawValue)
     }
 
     private var searchField: some View {
@@ -122,6 +126,7 @@ public struct SearchBar: View {
         .foregroundStyle(Color.dash.primaryText)
         .tint(Color.dash.primaryText)
         .focused($isFocused)
+        .accessibilityIdentifier(ControlIdentifier.searchBarField.rawValue)
     }
 }
 

@@ -50,6 +50,7 @@ public enum ToastStyle {
 
 // MARK: - Toast
 
+/// UI tests find the dismiss button by its accessibility identifier, `toast-close`.
 public struct Toast: View {
 
     private let style: ToastStyle
@@ -129,6 +130,7 @@ public struct Toast: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(dismissAccessibilityLabel)
+                .accessibilityIdentifier(ControlIdentifier.toastClose.rawValue)
             }
         }
         .padding(.leading, 12)

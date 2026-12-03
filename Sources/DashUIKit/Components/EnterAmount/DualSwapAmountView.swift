@@ -75,6 +75,8 @@ internal struct DualSwapAmountView: View {
             comment: "DashUIKit"
         )))
         .accessibilityAction { onSwap() }
+        // Its own, or the combined element takes the chevron's.
+        .accessibilityIdentifier(ControlIdentifier.enterAmountSwap.rawValue)
     }
 
     /// Both amounts with their currency names, primary first.

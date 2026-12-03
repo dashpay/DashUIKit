@@ -105,6 +105,9 @@ Behavior:
 
 Default placeholder is the localized "Search". Background uses `Color.dash.searchBackground`.
 
+UI tests find the field by its accessibility identifier `searchbar-field`, the clear button by
+`searchbar-clear` and Cancel by `searchbar-cancel`; none changes with the language.
+
 ---
 
 ## AddressFieldView
@@ -156,12 +159,23 @@ Label: `footnoteMedium` in `primaryText`. Placeholder: `subhead` in `textFieldPl
 with no `onScanQR` either, no trailing space is reserved at all.
 
 VoiceOver reads the field by its `label`, and a tap on the label or the space beside it
-focuses the field while it is enabled; the accessory keeps its own taps. For UI tests,
+focuses the field while it is enabled; the accessory keeps its own taps. UI tests find the
+scan, clear and Paste buttons by their accessibility identifiers, `addressfield-scan`,
+`addressfield-clear` and `addressfield-paste`, which do not change with the language. With two
+fields on screen, make each a container with its own identifier and find the button inside it
+(`app.otherElements["recipient"].buttons["addressfield-scan"]`):
+
+```swift
+AddressFieldView(text: $recipient, label: "Recipient", placeholder: "Enter address", hasError: false)
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("recipient")
+```
+
 `.fieldIdentifier(_:)` names the text field alone; an `.accessibilityIdentifier(_:)` on the
 whole view, or on a stack around it, lands on the label, the field and the buttons alike, and
-replaces it, unless that view or stack keeps its children separate with
-`.accessibilityElement(children: .contain)`. Call
-`.fieldIdentifier(_:)` first, before modifiers that return another view type:
+replaces their identifiers, unless that view or stack keeps its children separate with
+`.accessibilityElement(children: .contain)`, as above. Call `.fieldIdentifier(_:)` first, before
+modifiers that return another view type:
 
 ```swift
 AddressFieldView(text: $address, label: "BTC address", placeholder: "Enter address", hasError: false)
@@ -346,7 +360,10 @@ empty), the key grid, then the action button, 20 pt apart.
   from the edge on a 34 pt inset), while the design frame shows 40 pt from its bottom.
 - **Keys:** three equal columns 5 pt apart, rows 50 pt tall with no gap between them; the
   whole key is the tap target. Digits and the decimal separator use Title 3 (medium) in
-  primary text; delete is the `delete.left` symbol drawn about 18.5 × 15.9 pt.
+  primary text; delete is the `delete.left` symbol drawn about 18.5 × 15.9 pt. UI tests find
+  delete by its accessibility identifier `numerickeyboard-delete` and the decimal separator by
+  `numerickeyboard-decimal`, since their labels change with the language; the digits by their
+  labels.
 - **Button:** a large `filledBlue` `DashButton`, full width less 20 pt on each side (40 pt
   from the panel edges).
 

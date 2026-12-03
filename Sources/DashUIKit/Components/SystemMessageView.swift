@@ -17,6 +17,7 @@
 
 import SwiftUI
 
+/// UI tests find the close button by its accessibility identifier, `systemmessage-close`.
 public struct SystemMessageView: View {
 
     public let title: String
@@ -150,6 +151,7 @@ public struct SystemMessageView: View {
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel(closeAccessibilityLabel)
+                .accessibilityIdentifier(ControlIdentifier.systemMessageClose.rawValue)
             }
         }
         .padding(10)

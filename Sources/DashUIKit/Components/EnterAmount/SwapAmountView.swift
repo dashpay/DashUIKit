@@ -22,6 +22,8 @@ import UIKit
 
 // MARK: - SwapAmountView
 
+/// UI tests find the currency chevrons by their accessibility identifiers,
+/// `swapamount-currency` and `swapamount-secondary-currency`.
 public struct SwapAmountView: View {
 
     // MARK: Primary row props
@@ -178,6 +180,7 @@ public struct SwapAmountView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(NSLocalizedString("Select currency", bundle: .module, comment: "DashUIKit")))
                 .accessibilityValue(Text(currencyAccessibilityValue))
+                .accessibilityIdentifier(ControlIdentifier.swapAmountCurrency.rawValue)
             }
         }
         .scaleToFitWidth()
@@ -402,6 +405,7 @@ private struct AnimatedSwapLayout: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(NSLocalizedString("Select currency", bundle: .module, comment: "DashUIKit")))
                     .accessibilityValue(Text(secondaryCurrencyAccessibilityValue))
+                    .accessibilityIdentifier(ControlIdentifier.swapAmountSecondaryCurrency.rawValue)
                 }
             }
             .foregroundStyle(fontPrimary ? Color.dash.tertiaryText : Color.dash.primaryText)

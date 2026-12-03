@@ -37,6 +37,14 @@ public enum NumericKeyboardLocaleSupport {
     /// to `applyKeyPress`.
     public static var deleteKey: String { Layout.deleteKey }
 
+    /// The identifier of a key whose label changes with the language: delete, which the
+    /// system names, and the decimal separator, "." or "," by locale. The digits need none.
+    static func accessibilityIdentifier(forKey key: String, locale: Locale) -> String? {
+        if key == Layout.deleteKey { return ControlIdentifier.numericKeyboardDelete.rawValue }
+        if key == decimalSeparator(for: locale) { return ControlIdentifier.numericKeyboardDecimal.rawValue }
+        return nil
+    }
+
     static func rows(showDecimalSeparator: Bool, locale: Locale) -> [[String]] {
         let lastRow: [String]
         if showDecimalSeparator {
@@ -120,6 +128,8 @@ public enum NumericKeyboardLocaleSupport {
 
 // MARK: - NumericKeyboardView
 
+/// UI tests find the delete key by its accessibility identifier, `numerickeyboard-delete`, and
+/// the decimal separator by `numerickeyboard-decimal`; the digits by their labels.
 public struct NumericKeyboardView: View {
 
     private enum Layout {
@@ -239,6 +249,9 @@ public struct NumericKeyboardView: View {
                 .contentShape(Rectangle())
         }
         .disabled(inProgress)
+        .accessibilityIdentifier(
+            NumericKeyboardLocaleSupport.accessibilityIdentifier(forKey: key, locale: locale) ?? "",
+            isEnabled: NumericKeyboardLocaleSupport.accessibilityIdentifier(forKey: key, locale: locale) != nil)
     }
 
     /// One slot of the grid: an equal share of the row's width, one key tall.

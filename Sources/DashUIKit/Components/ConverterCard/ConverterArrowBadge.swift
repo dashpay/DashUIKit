@@ -39,6 +39,7 @@ struct ConverterArrowBadge: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(NSLocalizedString("Swap direction", bundle: .module, comment: "DashUIKit")))
+                .accessibilityIdentifier(ControlIdentifier.converterCardSwap.rawValue)
             } else {
                 // Decorative — the card's row order already conveys the direction,
                 // and without this the icon announces its asset name.

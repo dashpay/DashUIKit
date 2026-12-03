@@ -57,6 +57,11 @@ Convenience initializers let you omit any slot (e.g. only `leading`, or `central
   `BottomSheet`'s header back and close buttons are these buttons, so they carry the same
   identifiers. `NavigationBarCircleButton` and `NavigationBarCircleMenu` carry none: give
   them your own with `.accessibilityIdentifier(_:)`.
+- `.button(accessibilityIdentifier:action:)` — the same button with your identifier in place of
+  the fixed one, for a screen that shows two of the same element: name the close button of a
+  screen that a `BottomSheet` with its own close can cover, and each has one match. `nil` or an
+  empty string keeps the fixed identifier. An `.accessibilityIdentifier(_:)` on the returned view replaces the
+  fixed one as well, as on any ancestor (above); the parameter says so at the call.
 
 ### Custom circle actions
 
@@ -358,7 +363,8 @@ the host's job, as for any `Toast` (see [Feedback](feedback.md#toast)).
 
 VoiceOver, Switch Control and Full Keyboard Access reach the bar through one button, "Filters",
 whose value is the caption (title, then value); the caption's own tap area is hidden from them,
-being the same action. The replacement keeps its own element.
+being the same action. UI tests find that button by its accessibility identifier,
+`filterbar-filter`. The replacement keeps its own element.
 
 ---
 
