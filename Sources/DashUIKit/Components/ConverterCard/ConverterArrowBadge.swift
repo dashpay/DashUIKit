@@ -51,7 +51,8 @@ struct ConverterArrowBadge: View {
         .padding(.horizontal, 10)
     }
 
-    private func badge(icon: DashIcon.Common, iconRotation: Double) -> some View {
+    /// Internal for tests: the badge at a given turn of its icon.
+    func badge(icon: DashIcon.Common, iconRotation: Double) -> some View {
         RoundedRectangle(cornerRadius: 10, style: .continuous)
             .fill(Color.dash.secondaryBackground)
             .frame(width: 35, height: 35)
@@ -62,6 +63,8 @@ struct ConverterArrowBadge: View {
             .overlay {
                 icon.image
                     .rotationEffect(.degrees(iconRotation))
+                    // Right-to-left negates the rotation, and the badge would turn the other way.
+                    .environment(\.layoutDirection, .leftToRight)
             }
     }
 }

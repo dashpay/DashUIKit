@@ -129,12 +129,13 @@ public struct LoadingSpinner: View {
     }
 
     /// Graduated "comet-tail" opacity, brightest at the head (`phase`) and fading backward
-    /// (counter-clockwise) along the ring.
+    /// (counter-clockwise) along the ring, behind the head as it steps clockwise, like
+    /// `UIActivityIndicatorView`.
     private func opacity(for index: Int) -> Double {
         guard spokeCount > 1 else { return 0.75 }
         // `phase` may still count the spokes of a larger ring until the next step.
-        let distanceFromHead = (index - phase % spokeCount + spokeCount) % spokeCount
-        return 0.2 + 0.55 * (1 - Double(distanceFromHead) / Double(spokeCount - 1))
+        let distanceBehindHead = (phase % spokeCount - index + spokeCount) % spokeCount
+        return 0.2 + 0.55 * (1 - Double(distanceBehindHead) / Double(spokeCount - 1))
     }
 }
 

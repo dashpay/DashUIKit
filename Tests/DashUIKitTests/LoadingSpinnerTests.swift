@@ -29,11 +29,36 @@ final class LoadingSpinnerTests: XCTestCase {
         // Otherwise a spinner drawn without its gradient would pass.
         XCTAssertEqual(Set(ltr).count, 12, "Each spoke has its own opacity")
         // One frame shows the direction only through the order of the tail: without this a
-        // ring pinned to right-to-left draws the same in both directions and passes. It pins
-        // today's order of `opacity(for:)`, which falls clockwise from the head; a change to
-        // that order changes this line with it.
-        XCTAssertEqual(ltr, ltr.sorted(by: >), "Clockwise from the head, at the top in the first frame")
+        // ring pinned to right-to-left draws the same in both directions and passes. The tail
+        // fades counter-clockwise from the head, behind it as it steps clockwise.
+        let fromHeadBackward = [ltr[0]] + ltr.dropFirst().reversed()
+        XCTAssertEqual(fromHeadBackward, fromHeadBackward.sorted(by: >), "Counter-clockwise from the head, at the top in the first frame")
         XCTAssertEqual(ltr, rtl)
+    }
+
+    /// The swap badge turns its icon the same way in both directions: right-to-left would negate
+    /// the rotation, so a tap would spin it the other way.
+    func testTheSwapBadgeTurnsTheSameWayInBothDirections() throws {
+        let badge = ConverterArrowBadge(onSwap: {}).badge(icon: .diagonalUpDown, iconRotation: 45)
+        XCTAssertEqual(try darkness(badge, .leftToRight), try darkness(badge, .rightToLeft))
+    }
+
+    private func darkness(_ view: some View, _ direction: LayoutDirection) throws -> [UInt8] {
+        let renderer = ImageRenderer(content: view
+            .background(Color.white)
+            .environment(\.layoutDirection, direction)
+            .environment(\.colorScheme, .light))
+        renderer.scale = 2
+        let image = try XCTUnwrap(renderer.cgImage)
+        var gray = [UInt8](repeating: 255, count: image.width * image.height)
+        try gray.withUnsafeMutableBytes { buffer in
+            let context = try XCTUnwrap(CGContext(
+                data: buffer.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8,
+                bytesPerRow: image.width, space: CGColorSpaceCreateDeviceGray(),
+                bitmapInfo: CGImageAlphaInfo.none.rawValue))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        }
+        return gray
     }
 
     /// The darkness of the twelve spokes over white, clockwise from the top.
