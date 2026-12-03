@@ -212,6 +212,11 @@ jobs:
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: python3 .github/scripts/tests/screenshots-test.py
 
+      # The weekly release picks its version with this script; the rule is pinned here.
+      - name: Test the release version rule
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: .github/scripts/tests/next-version-test.sh
+
   actionlint:
     name: Lint CI config (actionlint, shellcheck)
     runs-on: ubuntu-latest

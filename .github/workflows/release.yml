@@ -1,0 +1,76 @@
+name: Weekly release
+
+# Every Friday at 16:00 UTC (18:00 Kyiv in winter, 19:00 in summer) master is tagged
+# and released when it has something to release since the last tag; see
+# .github/scripts/next-version.sh for the version rule. Run it by hand from the
+# Actions tab to release now.
+on:
+  schedule:
+    - cron: "0 16 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  # gh run list / gh run watch read the CI run of the commit.
+  actions: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag and release master
+    runs-on: ubuntu-latest
+    # Covers waiting for a CI run that is still going at 16:00 (about 10 minutes).
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Pick the version
+        id: version
+        run: |
+          out=$(.github/scripts/next-version.sh)
+          read -r last next <<< "$out" || true
+          echo "last=${last:-}" >> "$GITHUB_OUTPUT"
+          echo "next=${next:-}" >> "$GITHUB_OUTPUT"
+          if [[ -z ${next:-} ]]; then
+            echo "::notice::Nothing to release since the last tag."
+          fi
+
+      # A release of a red master would ship it to every consumer resolving the
+      # new tag, so the CI run of this exact commit must pass; a run still going
+      # (a merge just before 16:00) is waited for.
+      - name: Check CI on the commit
+        if: steps.version.outputs.next != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$sha" \
+            --event push --limit 1 --json databaseId --jq '.[0].databaseId // ""')
+          if [[ -z $run ]]; then
+            echo "::error::No CI run on $sha, not released."
+            exit 1
+          fi
+          if ! gh run watch "$run" --repo "$GITHUB_REPOSITORY" --exit-status --interval 30 > /dev/null; then
+            echo "::error::CI run $run on $sha did not pass, not released."
+            exit 1
+          fi
+
+      - name: Create the release
+        if: steps.version.outputs.next != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAST: ${{ steps.version.outputs.last }}
+          NEXT: ${{ steps.version.outputs.next }}
+        # --notes-start-tag: the last tag may have no GitHub release (1.0.0 has none),
+        # and without it the notes would start from the first PR.
+        run: |
+          gh release create "$NEXT" --repo "$GITHUB_REPOSITORY" \
+            --target "$(git rev-parse HEAD)" --title "$NEXT" \
+            --generate-notes --notes-start-tag "$LAST"
