@@ -70,6 +70,7 @@ public struct SearchBar: View {
             .resizable()
             .scaledToFit()
             .frame(maxHeight: 15)
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder

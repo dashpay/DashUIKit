@@ -32,6 +32,8 @@ public struct SystemMessageView: View {
     /// asks for something; a message that merely points somewhere else reads
     /// better with `.plainBlue`, which is a link rather than a call to action.
     public let buttonStyle: DashButtonStyle
+    let closeAccessibilityLabel: Text
+
     public init(
         title: String,
         subtitle: String? = nil,
@@ -44,6 +46,38 @@ public struct SystemMessageView: View {
         onClose: (() -> Void)? = nil,
         buttonStyle: DashButtonStyle = .filledBlue
     ) {
+        self.init(
+            title: title,
+            subtitle: subtitle,
+            icon: icon,
+            backgroundColor: backgroundColor,
+            buttonName: buttonName,
+            onAction: onAction,
+            secondaryButtonName: secondaryButtonName,
+            onSecondaryAction: onSecondaryAction,
+            closeAccessibilityLabel: nil,
+            onClose: onClose,
+            buttonStyle: buttonStyle
+        )
+    }
+
+    /// `closeAccessibilityLabel` is what VoiceOver reads for the close button; `nil` keeps the
+    /// default "Close". Name the button when another control next to the message
+    /// reads "Close" too, such as the header button of a `BottomSheet`. Without an
+    /// `onClose` there is no close button, and the label has no effect.
+    public init(
+        title: String,
+        subtitle: String? = nil,
+        icon: DashIconSource = DashIcon.SystemMessage.warningTriangle.source,
+        backgroundColor: Color = Color.dash.gray300Alpha10,
+        buttonName: String? = nil,
+        onAction: (() -> Void)? = nil,
+        secondaryButtonName: String? = nil,
+        onSecondaryAction: (() -> Void)? = nil,
+        closeAccessibilityLabel: Text?,
+        onClose: (() -> Void)? = nil,
+        buttonStyle: DashButtonStyle = .filledBlue
+    ) {
         self.buttonStyle = buttonStyle
         self.title = title
         self.subtitle = subtitle
@@ -53,6 +87,7 @@ public struct SystemMessageView: View {
         self.onAction = onAction
         self.secondaryButtonName = secondaryButtonName
         self.onSecondaryAction = onSecondaryAction
+        self.closeAccessibilityLabel = closeAccessibilityLabel ?? Text(NSLocalizedString("Close", bundle: .module, comment: "DashUIKit"))
         self.onClose = onClose
     }
 
@@ -62,6 +97,7 @@ public struct SystemMessageView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 30, height: 30)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: rendersPrimaryLink ? 6 : 20) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -113,7 +149,7 @@ public struct SystemMessageView: View {
                         .frame(width: 24, height: 24)
                         .contentShape(Rectangle())
                 }
-                .accessibilityLabel(NSLocalizedString("Close", bundle: .module, comment: "DashUIKit"))
+                .accessibilityLabel(closeAccessibilityLabel)
             }
         }
         .padding(10)
@@ -162,6 +198,15 @@ public struct SystemMessageView: View {
         onAction: {},
         secondaryButtonName: "Extend",
         onSecondaryAction: {},
+        onClose: {}
+    )
+    .padding()
+}
+
+#Preview("Named close button") {
+    SystemMessageView(
+        title: "Address Expired",
+        closeAccessibilityLabel: Text("Dismiss address notice"),
         onClose: {}
     )
     .padding()
