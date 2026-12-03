@@ -18,10 +18,15 @@ callbacks; the component renders and reports user intent back to you.
 Swift Package Manager. Add the dependency to your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/romchornyi/DashUIKit.git", branch: "main")
+.package(url: "https://github.com/dashpay/DashUIKit.git", exact: "1.1.0")
 ```
 
 …or in Xcode: **File ▸ Add Package Dependencies…** and paste the repo URL.
+
+Releases are tagged every Friday from `master` (`.github/workflows/release.yml`). The
+library stays on 1.x.y: a minor release can carry a breaking change (a PR titled with
+`!`), so pin an exact version, or track `master`, rather than `from:` /
+`upToNextMajor`.
 
 Then `import DashUIKit` wherever you build views.
 
