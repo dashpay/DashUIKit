@@ -70,8 +70,8 @@ public struct InfoRoundIcon: View {
 /// renders as a dot of exactly the stem's weight, which is how the source
 /// draws it and what keeps the two visually matched at every size.
 private struct InfoGlyphShape: Shape {
-    /// A shape mirrors in a right-to-left layout unless told otherwise, which
-    /// would move the glyph: it is drawn off the centre of its box.
+    /// Whether a shape mirrors in a right-to-left layout by default depends on the SDK the
+    /// app is built with. The glyph never does: it is drawn off the centre of its box.
     var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
 
     private let centerXRatio: CGFloat = 9.2998 / 19

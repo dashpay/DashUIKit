@@ -290,7 +290,8 @@ private struct CriterionRow: View {
 /// aspect 0.832. Scaled to the right width it would draw about a tenth
 /// flatter than the design.
 private struct CheckShape: Shape {
-    /// A shape mirrors in a right-to-left layout unless told otherwise; a tick does not.
+    /// Whether a shape mirrors in a right-to-left layout by default depends on the SDK the
+    /// app is built with; a tick never does.
     var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
 
     private static let viewBox: CGFloat = 19
@@ -321,8 +322,8 @@ private struct CheckShape: Shape {
 /// drawn to match their weight and proportions in the same 19-unit box. Swap
 /// it for the artwork once the design system has it.
 private struct ExclamationShape: Shape {
-    /// A shape mirrors in a right-to-left layout unless told otherwise; an
-    /// exclamation does not.
+    /// Whether a shape mirrors in a right-to-left layout by default depends on the SDK the
+    /// app is built with; an exclamation never does.
     var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
 
     private static let viewBox: CGFloat = 19
