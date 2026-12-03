@@ -116,6 +116,26 @@ Three bundled icons point along the reading direction and mirror in a right-to-l
 `DashIcon.NavigationBar.back`, `DashIcon.Menu.logout` and `DashIcon.Features.selectedList`. Do
 not flip them again in the host. The other bundled icons are drawn the same in both directions.
 
+VoiceOver reads an image drawn with `Image(dash:)` on its own, a `.custom` one by its asset name;
+inside a button that has text the image is not part of the label, except in a loading
+`DashButton` without an `accessibilityLabel`, which reads its icons. Among others, the components
+hide the icon that only decorates their text: the leading icon of `MenuItem`, `RadioButtonRow` and
+`ConverterCard`, the `DashIconSource` icon of `SheetFeature`, the icon of `SystemMessageView`,
+`Toast` and `ModalDialog`, the main `icon` of `TransactionView`, and the magnifying glass of
+`SearchBar`. Still read outside a button: an icon that can carry information of its own
+(`MenuItemInfo.icon`, `TransactionView.secondaryIcon` and `amountAccessorySystemImage`, the Dash
+symbol after an amount, the success and error illustrations), `NavigationBarElement.icon` and
+`NavigationBarCircleIcon`, and an image you pass in a view slot, such as the icon of
+`SheetFeature`'s view-builder initializer.
+
+An icon that is hidden, or inside a button with text, cannot say anything its text does not,
+whatever its source: a `.uiImage` with an accessibility label of its own is silent too. Put the
+severity of a `SystemMessageView` into its title or subtitle, the direction of a `TransactionView`
+into its title, details or amount sign, and, in a `TransactionView` with an `action`, the status
+its `secondaryIcon` shows into its details or status text. A row whose only text is an empty
+`title` has no name for VoiceOver, and the switch of a `MenuItem` takes its name from `title`:
+give them a title.
+
 Many components accept a `DashIconSource?` directly (`DashButton.leadingIcon`,
 `MenuItem.leadingIcon`, `RadioButtonRow.icon`, …).
 
