@@ -112,9 +112,13 @@ raw value is the imageset name: `DashIcon.Menu.send.source` is the `DashIconSour
 `.image` the plain `Image`. Inside the library, use these cases rather than
 `.custom(name, bundle:)`; CI rejects a package-bundle lookup whose name is not one literal.
 
-Three bundled icons point along the reading direction and mirror in a right-to-left layout:
-`DashIcon.NavigationBar.back`, `DashIcon.Menu.logout` and `DashIcon.Features.selectedList`. Do
-not flip them again in the host. The other bundled icons are drawn the same in both directions.
+Four bundled icons follow the reading direction and mirror in a right-to-left layout:
+`DashIcon.NavigationBar.back`, `DashIcon.Menu.logout`, `DashIcon.Features.selectedList` and
+`DashIcon.Menu.masternodeKeys` (its lines of text are flush with the leading edge). Do not flip
+them again in the host. The other bundled icons are drawn the same in both directions, among them
+`DashIcon.Transaction.mixing`, whose arrows stand for shuffling rather than a direction, and
+`DashIcon.Menu.sendAddress`, a paper plane drawn the same way in every language, like the
+system's send symbol.
 `ChevronIcon` mirrors too: `.left` and `.right` swap in a right-to-left layout, so pass the
 direction for a left-to-right layout and do not pick it from `layoutDirection`.
 

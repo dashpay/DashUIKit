@@ -33,6 +33,8 @@ final class RightToLeftMirroringTests: XCTestCase {
     func testTheIconsThatPointAlongTheLineMirror() throws {
         try assertMirrors(DashIcon.Features.selectedList.image, heavier: .right)
         try assertMirrors(DashIcon.Menu.logout.image, heavier: .left)
+        // White lines of text on a blue tile, flush with the leading edge: the far side is darker.
+        try assertMirrors(DashIcon.Menu.masternodeKeys.image, heavier: .right)
     }
 
     func testTheConverterCardDisclosureChevronMirrors() throws {
@@ -50,6 +52,7 @@ final class RightToLeftMirroringTests: XCTestCase {
             DashIcon.NavigationBar.back.assetName,
             DashIcon.Features.selectedList.assetName,
             DashIcon.Menu.logout.assetName,
+            DashIcon.Menu.masternodeKeys.assetName,
         ]
         for name in DashIconGroups.all.joined().map(\.assetName) where !mirrored.contains(name) {
             let icon = Image(dash: .custom(name, bundle: .dashUIKit))
