@@ -51,6 +51,14 @@ struct ConverterArrowBadge: View {
         .padding(.horizontal, 10)
     }
 
+    /// The icon turned clockwise by `degrees` in every layout direction. Internal for tests.
+    func turnedIcon(_ icon: DashIcon.Common, by degrees: Double) -> some View {
+        icon.image
+            .rotationEffect(.degrees(degrees))
+            // Right-to-left negates the rotation, and the badge would turn the other way.
+            .environment(\.layoutDirection, .leftToRight)
+    }
+
     private func badge(icon: DashIcon.Common, iconRotation: Double) -> some View {
         RoundedRectangle(cornerRadius: 10, style: .continuous)
             .fill(Color.dash.secondaryBackground)
@@ -60,8 +68,7 @@ struct ConverterArrowBadge: View {
                     .stroke(Color.dash.primaryBackground, lineWidth: 5)
             }
             .overlay {
-                icon.image
-                    .rotationEffect(.degrees(iconRotation))
+                turnedIcon(icon, by: iconRotation)
             }
     }
 }
