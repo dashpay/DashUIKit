@@ -44,7 +44,10 @@ public struct TransactionView: View {
     /// Custom leading view (e.g. a remotely-loaded coin icon). Takes precedence over `icon`.
     public var iconView: AnyView?
     /// Small status badge pinned to the icon's bottom-trailing corner (e.g. processing / locked).
+    /// VoiceOver reads it only by the label set with `secondaryIconAccessibilityLabel(_:)`.
     public var secondaryIcon: DashIconSource?
+    /// What VoiceOver reads for `secondaryIcon`; `nil` hides the badge from VoiceOver.
+    var secondaryIconLabel: Text?
 
     // Central
     /// Optional header above the title, e.g. a grouped-set count like "3 transactions".
@@ -143,6 +146,9 @@ public struct TransactionView: View {
                 .background(Circle().fill(Color.dash.secondaryBackground))
                 // Nudge the badge to sit on the icon's corner.
                 .offset(x: Layout.badgeRing, y: Layout.badgeRing)
+                // Without a label VoiceOver would read the asset's name.
+                .accessibilityHidden(secondaryIconLabel == nil)
+                .accessibilityLabel(secondaryIconLabel ?? Text(verbatim: ""))
         }
     }
 
@@ -305,3 +311,14 @@ public struct TransactionView: View {
 }
 
 #endif
+
+public extension TransactionView {
+    /// What VoiceOver reads for `secondaryIcon` ("Pending", "Failed"): the badge's meaning, which
+    /// only the host knows. A `Text`, localized by the host like a `Button` title. Without it the
+    /// badge is hidden from VoiceOver; put its meaning in `details` instead.
+    func secondaryIconAccessibilityLabel(_ label: Text) -> Self {
+        var copy = self
+        copy.secondaryIconLabel = label
+        return copy
+    }
+}

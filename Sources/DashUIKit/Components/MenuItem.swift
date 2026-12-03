@@ -54,6 +54,8 @@ public struct MenuItem: View {
     public var title: String
     public var helpText: String?
     public var info: MenuItemInfo?
+    /// What VoiceOver reads for an `info` icon; `nil` hides it. Set with `infoAccessibilityLabel(_:)`.
+    var infoLabel: Text?
     public var accessory: MenuItemAccessory
     /// What tapping the row's icon and text does, apart from its accessory.
     ///
@@ -155,6 +157,9 @@ public struct MenuItem: View {
                     case .icon(let icon):
                         Image(dash: icon)
                             .frame(width: 20, height: 20, alignment: .center)
+                            // Without a label VoiceOver would read the asset's name.
+                            .accessibilityHidden(infoLabel == nil)
+                            .accessibilityLabel(infoLabel ?? Text(verbatim: ""))
                     }
                 }
             }
@@ -367,3 +372,13 @@ public struct MenuItem: View {
 }
 
 #endif
+
+public extension MenuItem {
+    /// What VoiceOver reads for an `info` icon, when it says something the title does not. A
+    /// `Text`, localized by the host. Without it the icon is hidden from VoiceOver.
+    func infoAccessibilityLabel(_ label: Text) -> Self {
+        var copy = self
+        copy.infoLabel = label
+        return copy
+    }
+}

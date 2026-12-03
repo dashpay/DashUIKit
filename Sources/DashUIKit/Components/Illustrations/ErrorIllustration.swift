@@ -32,6 +32,9 @@ public struct ErrorIllustration: View {
         }
         .frame(width: 90, height: 90)
         .clipShape(Circle())
+        // Decorative: the screen's title says what happened. Unhidden, VoiceOver reads the
+        // glyph's asset name.
+        .accessibilityHidden(true)
     }
 }
 

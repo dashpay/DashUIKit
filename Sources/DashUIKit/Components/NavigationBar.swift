@@ -158,6 +158,7 @@ public enum NavigationBarElement: String, CaseIterable {
         case .info:
             Image(dash: source)
                 .fixedSize()
+                .accessibilityHidden(true)
         }
     }
 

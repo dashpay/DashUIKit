@@ -129,11 +129,14 @@ inside a button that has text the image is not part of the label, except in a lo
 hide the icon that only decorates their text: the leading icon of `MenuItem`, `RadioButtonRow` and
 `ConverterCard`, the `DashIconSource` icon of `SheetFeature`, the icon of `SystemMessageView`,
 `Toast` and `ModalDialog`, the main `icon` of `TransactionView`, and the magnifying glass of
-`SearchBar`. Still read outside a button: an icon that can carry information of its own
-(`MenuItemInfo.icon`, `TransactionView.secondaryIcon` and `amountAccessorySystemImage`, the Dash
-symbol after an amount, the success and error illustrations), `NavigationBarElement.icon` and
-`NavigationBarCircleIcon`, and an image you pass in a view slot, such as the icon of
-`SheetFeature`'s view-builder initializer.
+`SearchBar`, the success and error illustrations, and the glyph of `NavigationBarElement.icon` and
+`NavigationBarCircleIcon` (the button around it carries the label). `DashAmount` reads as one
+element, the figure and its currency ("1.5 Dash"), instead of the figure and the symbol's asset
+name. Two icons can carry information of their own, so the host names them and they stay hidden
+until it does: `TransactionView.secondaryIcon` through `secondaryIconAccessibilityLabel(_:)` and a
+`MenuItemInfo.icon` through `MenuItem.infoAccessibilityLabel(_:)`. Still read on their own:
+`TransactionView.amountAccessorySystemImage`, an SF Symbol read by its system name, and an image you
+pass in a view slot, such as the icon of `SheetFeature`'s view-builder initializer.
 
 An icon that is hidden, or inside a button with text, cannot say anything its text does not,
 whatever its source: a `.uiImage` with an accessibility label of its own is silent too. Put the

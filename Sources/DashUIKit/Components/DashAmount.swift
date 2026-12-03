@@ -105,7 +105,17 @@ public struct DashAmount: View {
                            height: fontSize * dashSymbolFactor)
                     .padding(.leading, 2)
             }
+            // One element: the amount and its currency. The symbol alone is read as its asset name.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: accessibilityText))
         }
+    }
+
+    /// The amount as VoiceOver reads it: sign, figure and the currency, "1.5 Dash".
+    private var accessibilityText: String {
+        (signPrefix ?? "")
+            + DashAmountFormat.string(forDuffs: abs(amount), maximumFractionDigits: maximumFractionDigits)
+            + " Dash"
     }
 
     private var signPrefix: String? {
