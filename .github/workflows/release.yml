@@ -1,0 +1,62 @@
+name: Weekly release
+
+# Every Friday at 16:00 UTC (18:00 Kyiv in winter, 19:00 in summer) master is tagged
+# and released when it has something to release since the last tag; see
+# .github/scripts/next-version.sh for the version rule. Run it by hand from the
+# Actions tab to release now.
+on:
+  schedule:
+    - cron: "0 16 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag and release master
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Pick the version
+        id: version
+        run: |
+          next=$(.github/scripts/next-version.sh)
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+          if [[ -z $next ]]; then
+            echo "::notice::Nothing to release since the last tag."
+          fi
+
+      # A release of a red master would ship it to every consumer resolving the
+      # new tag, so the CI run of this exact commit must have passed.
+      - name: Check CI on the commit
+        if: steps.version.outputs.next != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          conclusion=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$sha" \
+            --event push --limit 1 --json conclusion --jq '.[0].conclusion // ""')
+          if [[ $conclusion != success ]]; then
+            echo "::error::CI on $sha is '${conclusion:-missing}', not released."
+            exit 1
+          fi
+
+      - name: Create the release
+        if: steps.version.outputs.next != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          gh release create "$NEXT" --repo "$GITHUB_REPOSITORY" \
+            --target "$(git rev-parse HEAD)" --title "$NEXT" --generate-notes
