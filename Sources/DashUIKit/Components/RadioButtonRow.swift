@@ -95,6 +95,7 @@ public struct RadioButtonRow: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 30, height: 30)
+                        .accessibilityHidden(true)
                 }
 
                 VStack(alignment: .leading, spacing: 0) {

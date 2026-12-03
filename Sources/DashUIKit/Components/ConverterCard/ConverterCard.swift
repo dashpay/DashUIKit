@@ -141,6 +141,7 @@ public struct ConverterCard: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 30, height: 30)
+                .accessibilityHidden(true)
         }
     }
 

@@ -90,12 +90,14 @@ public extension SheetFeature where Icon == AnyView {
                     .renderingMode(.template)
                     .resizable()
                     .scaledToFit()
-                    .foregroundStyle(iconColor))
+                    .foregroundStyle(iconColor)
+                    .accessibilityHidden(true))
         } else {
             rendered = AnyView(
                 Image(dash: source)
                     .resizable()
-                    .scaledToFit())
+                    .scaledToFit()
+                    .accessibilityHidden(true))
         }
         self.init(title: title, description: description) { rendered }
     }
