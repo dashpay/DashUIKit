@@ -6,6 +6,8 @@ import UIKit
 
 public struct BottomSheet<Content: View>: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.bottomSheetBackIdentifier) private var backIdentifier
+    @Environment(\.bottomSheetCloseIdentifier) private var closeIdentifier
 
     public var title: String = ""
     @Binding public var showBackButton: Bool
@@ -142,7 +144,9 @@ public struct BottomSheet<Content: View>: View {
         NavigationBar(
             leading: {
                 if showBackButton {
-                    NavigationBarElement.back.button { onBackButtonPressed?() }
+                    NavigationBarElement.back.button(accessibilityIdentifier: backIdentifier) {
+                        onBackButtonPressed?()
+                    }
                 }
             },
             central: {
@@ -152,7 +156,7 @@ public struct BottomSheet<Content: View>: View {
             },
             trailing: {
                 if showsCloseButton {
-                    NavigationBarElement.close.button {
+                    NavigationBarElement.close.button(accessibilityIdentifier: closeIdentifier) {
                         BottomSheetDismissalAction.perform(
                             isDismissalEnabled: isDismissalEnabled,
                             onClose: onClose,
@@ -171,6 +175,24 @@ public struct BottomSheetHeightPreferenceKey: PreferenceKey {
 
     public static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
         value = max(value, nextValue())
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var bottomSheetBackIdentifier: String?
+    @Entry var bottomSheetCloseIdentifier: String?
+}
+
+public extension View {
+    /// Gives the header back and close buttons of the `BottomSheet`s in this view the host's
+    /// accessibility identifiers, for a screen where two sheets are stacked: name the inner sheet's
+    /// buttons and each identifier has one match. `nil` keeps a button's fixed identifier
+    /// (`navigationbar-back`, `navigationbar-close`). It reaches a sheet built by
+    /// `BottomSheet.selfSizing(...)` too. A sheet presented from inside one that is named inherits
+    /// the names, so give it its own.
+    func bottomSheetHeaderIdentifiers(back: String? = nil, close: String? = nil) -> some View {
+        environment(\.bottomSheetBackIdentifier, back)
+            .environment(\.bottomSheetCloseIdentifier, close)
     }
 }
 

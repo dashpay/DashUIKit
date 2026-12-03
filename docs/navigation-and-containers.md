@@ -167,6 +167,19 @@ Sheet chrome to put **inside** a SwiftUI `.sheet { }`: a grabber, a `NavigationB
 - **`fillsHeight: false`** — natural height; pair with `.selfSizingSheet(…)` so the sheet
   snaps to its content.
 
+The header's back and close buttons carry the fixed identifiers `navigationbar-back` and
+`navigationbar-close`. When one sheet is presented over another, name the inner sheet's buttons
+with `.bottomSheetHeaderIdentifiers(back:close:)`, so each identifier has one match in a UI test.
+It reaches a sheet built by `BottomSheet.selfSizing(…)` as well, and `nil` keeps a button's fixed
+identifier. A sheet presented from inside a named one inherits the names, so give it its own:
+
+```swift
+.sheet(isPresented: $showsDetails) {
+    BottomSheet.selfSizing(title: "Details", showBackButton: .constant(false)) { details }
+        .bottomSheetHeaderIdentifiers(close: "details-close")
+}
+```
+
 The content sits directly in the sheet: `BottomSheet` provides no navigation container, so a
 `NavigationLink` in the content does not push, and a UIKit view controller wrapped in the
 content has no `navigationController`. A sheet that moves between screens keeps the route in
