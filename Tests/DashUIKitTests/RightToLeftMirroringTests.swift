@@ -33,7 +33,38 @@ final class RightToLeftMirroringTests: XCTestCase {
     func testTheIconsThatPointAlongTheLineMirror() throws {
         try assertMirrors(DashIcon.Features.selectedList.image, heavier: .right)
         try assertMirrors(DashIcon.Menu.logout.image, heavier: .left)
+        // White lines of text on a blue tile, flush with the leading edge: the far side is darker.
+        try assertMirrors(DashIcon.Menu.masternodeKeys.image, heavier: .right)
+        // The folded corner cuts the trailing side; the book's lines sit toward it.
+        try assertMirrors(DashIcon.Menu.file.image, heavier: .left)
+        try assertMirrors(DashIcon.Menu.addressBook.image, heavier: .left)
     }
+
+    /// Every variant of a mirrored icon has its own files (light and dark, each scale), and each
+    /// must declare the direction.
+    func testEveryVariantOfTheMirroredIconsMirrors() throws {
+        for icon in Self.mirrored {
+            let image = Image(dash: .custom(icon, bundle: .dashUIKit))
+            for (scheme, scale) in [(ColorScheme.light, 2), (.light, 3), (.dark, 2), (.dark, 3)] {
+                let ltr = try render(image, .leftToRight, scheme: scheme, scale: CGFloat(scale), over: .gray)
+                let rtl = try render(image, .rightToLeft, scheme: scheme, scale: CGFloat(scale), over: .gray)
+                XCTAssertGreaterThan(Set(ltr.darkness).count, 1, "Nothing was drawn: \(icon), \(scheme)")
+                let flipped = (0..<ltr.height).flatMap { y in (0..<ltr.width).map { x in rtl[ltr.width - 1 - x, y] } }
+                // Not `XCTAssertEqual`, which would print every pixel.
+                XCTAssertTrue(ltr.darkness.map(Int.init) == flipped, "Not mirrored: \(icon), \(scheme), \(scale)x")
+            }
+        }
+    }
+
+    /// The bundled icons that follow the reading direction.
+    private static let mirrored: Set<String> = [
+        DashIcon.NavigationBar.back.assetName,
+        DashIcon.Features.selectedList.assetName,
+        DashIcon.Menu.logout.assetName,
+        DashIcon.Menu.masternodeKeys.assetName,
+        DashIcon.Menu.file.assetName,
+        DashIcon.Menu.addressBook.assetName,
+    ]
 
     /// The swap badge turns its icon clockwise in both directions: right-to-left would negate the
     /// rotation, so a tap would spin it the other way.
@@ -62,12 +93,7 @@ final class RightToLeftMirroringTests: XCTestCase {
 
     /// Every other bundled icon is drawn the same in both directions.
     func testTheOtherBundledIconsDoNotMirror() throws {
-        let mirrored: Set<String> = [
-            DashIcon.NavigationBar.back.assetName,
-            DashIcon.Features.selectedList.assetName,
-            DashIcon.Menu.logout.assetName,
-        ]
-        for name in DashIconGroups.all.joined().map(\.assetName) where !mirrored.contains(name) {
+        for name in DashIconGroups.all.joined().map(\.assetName) where !Self.mirrored.contains(name) {
             let icon = Image(dash: .custom(name, bundle: .dashUIKit))
             // Every variant has its own files. Over gray, so that white and black artwork both show.
             for (scheme, scale) in [(ColorScheme.light, 2), (.light, 3), (.dark, 2), (.dark, 3)] {

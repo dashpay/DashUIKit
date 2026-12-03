@@ -21,11 +21,14 @@ import XCTest
 @MainActor
 final class DashIconSnapshotTests: XCTestCase {
 
-    /// The menu and list icons that point along the reading direction, mirrored.
+    /// The menu and list icons that follow the reading direction, mirrored.
     func testRightToLeft() throws {
         let view = HStack(spacing: 24) {
             DashIcon.Menu.logout.image
             DashIcon.Features.selectedList.image
+            DashIcon.Menu.masternodeKeys.image
+            DashIcon.Menu.file.image
+            DashIcon.Menu.addressBook.image
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .environment(\.layoutDirection, .rightToLeft)

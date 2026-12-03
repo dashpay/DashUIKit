@@ -3,6 +3,7 @@
     {
       "filename" : "menu-masternode-keys.png",
       "idiom" : "universal",
+      "language-direction" : "left-to-right",
       "scale" : "1x"
     },
     {
@@ -14,11 +15,13 @@
       ],
       "filename" : "menu-masternode-keys-dark.png",
       "idiom" : "universal",
+      "language-direction" : "left-to-right",
       "scale" : "1x"
     },
     {
       "filename" : "menu-masternode-keys@2x.png",
       "idiom" : "universal",
+      "language-direction" : "left-to-right",
       "scale" : "2x"
     },
     {
@@ -30,11 +33,13 @@
       ],
       "filename" : "menu-masternode-keys-dark@2x.png",
       "idiom" : "universal",
+      "language-direction" : "left-to-right",
       "scale" : "2x"
     },
     {
       "filename" : "menu-masternode-keys@3x.png",
       "idiom" : "universal",
+      "language-direction" : "left-to-right",
       "scale" : "3x"
     },
     {
@@ -46,6 +51,7 @@
       ],
       "filename" : "menu-masternode-keys-dark@3x.png",
       "idiom" : "universal",
+      "language-direction" : "left-to-right",
       "scale" : "3x"
     }
   ],
