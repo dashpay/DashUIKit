@@ -117,7 +117,7 @@ final class LoadingSpinnerMotionTests: XCTestCase {
                 XCTAssertEqual(steps.phases.last, head)
                 update(Parent(duration: .infinity, spokeCount: 2, steps: steps))
                 // Black at 0.75 opacity at most, on white: no channel darker than 63.
-                XCTAssertGreaterThanOrEqual(darkestChannel(), 60, "head \(head)")
+                XCTAssertGreaterThanOrEqual(settledDarkestChannel(), 60, "head \(head)")
             }
         }
     }
@@ -174,6 +174,20 @@ final class LoadingSpinnerMotionTests: XCTestCase {
             spin(0.13)
             return UIGraphicsImageRenderer(bounds: window.bounds).pngData { window.layer.render(in: $0.cgContext) }
         }).count
+    }
+
+    /// The darkest channel once two samples 0.1 s apart agree: a spoke the smaller ring
+    /// dropped may still be fading out over the spoke that took its place.
+    private func settledDarkestChannel(line: UInt = #line) -> UInt8 {
+        var darkest = darkestChannel(line: line)
+        let deadline = Date(timeIntervalSinceNow: 3)
+        while Date() < deadline {
+            spin(0.1)
+            let next = darkestChannel(line: line)
+            if next == darkest { break }
+            darkest = next
+        }
+        return darkest
     }
 
     private func darkestChannel(line: UInt = #line) -> UInt8 {
