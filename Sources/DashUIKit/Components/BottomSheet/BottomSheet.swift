@@ -6,6 +6,8 @@ import UIKit
 
 public struct BottomSheet<Content: View>: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.bottomSheetBackIdentifier) private var backIdentifier
+    @Environment(\.bottomSheetCloseIdentifier) private var closeIdentifier
 
     public var title: String = ""
     @Binding public var showBackButton: Bool
@@ -77,6 +79,9 @@ public struct BottomSheet<Content: View>: View {
 
             content()
                 .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil)
+                // The names are this sheet's: a sheet presented from its content keeps its own.
+                .environment(\.bottomSheetBackIdentifier, nil)
+                .environment(\.bottomSheetCloseIdentifier, nil)
         }
         // The shape-style overload, which `.background(Color)` resolves to: the fill
         // runs under the safe areas the sheet keeps, so a `fillsHeight` sheet's
@@ -138,11 +143,23 @@ public struct BottomSheet<Content: View>: View {
         !title.isEmpty || showBackButton || showsCloseButton
     }
 
+    private var headerIdentifiers: (back: String, close: String) {
+        Self.headerIdentifiers(back: backIdentifier, close: closeIdentifier)
+    }
+
+    /// The identifiers of the header's back and close buttons: the host's names, or the
+    /// elements' fixed ones.
+    static func headerIdentifiers(back: String?, close: String?) -> (back: String, close: String) {
+        (NavigationBarElement.back.accessibilityIdentifier(back), NavigationBarElement.close.accessibilityIdentifier(close))
+    }
+
     private var header: some View {
         NavigationBar(
             leading: {
                 if showBackButton {
-                    NavigationBarElement.back.button { onBackButtonPressed?() }
+                    NavigationBarElement.back.button(accessibilityIdentifier: headerIdentifiers.back) {
+                        onBackButtonPressed?()
+                    }
                 }
             },
             central: {
@@ -152,7 +169,7 @@ public struct BottomSheet<Content: View>: View {
             },
             trailing: {
                 if showsCloseButton {
-                    NavigationBarElement.close.button {
+                    NavigationBarElement.close.button(accessibilityIdentifier: headerIdentifiers.close) {
                         BottomSheetDismissalAction.perform(
                             isDismissalEnabled: isDismissalEnabled,
                             onClose: onClose,
@@ -171,6 +188,25 @@ public struct BottomSheetHeightPreferenceKey: PreferenceKey {
 
     public static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
         value = max(value, nextValue())
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var bottomSheetBackIdentifier: String?
+    @Entry var bottomSheetCloseIdentifier: String?
+}
+
+public extension View {
+    /// Gives the header back and close buttons of the `BottomSheet` in this view the host's
+    /// accessibility identifiers, for a screen where two sheets are stacked: name the inner sheet's
+    /// buttons and each identifier has one match. A button not named here keeps a name set further
+    /// up, or else its fixed identifier (`navigationbar-back`, `navigationbar-close`). It reaches a
+    /// sheet built by `BottomSheet.selfSizing(...)` too, through SwiftUI's `.sheet` and
+    /// `.fullScreenCover`, but not into a sheet a UIKit controller presents. The names stop at the
+    /// sheet: one presented from its content keeps its own.
+    func bottomSheetHeaderIdentifiers(back: String? = nil, close: String? = nil) -> some View {
+        transformEnvironment(\.bottomSheetBackIdentifier) { if let back { $0 = back } }
+            .transformEnvironment(\.bottomSheetCloseIdentifier) { if let close { $0 = close } }
     }
 }
 
