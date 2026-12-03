@@ -103,6 +103,10 @@ public struct ChevronIcon: View {
 /// The chevron polyline, normalized from the 7×12 source viewBox so it keeps
 /// its proportions at any size. Points right; `ChevronIcon` rotates it.
 private struct ChevronShape: Shape {
+    /// Whether a shape mirrors in a right-to-left layout by default depends on the SDK the
+    /// app is built with; the chevron always does, so `.left` and `.right` swap.
+    var layoutDirectionBehavior: LayoutDirectionBehavior { .mirrors }
+
     private static let viewBox = CGSize(width: 7, height: 12)
 
     /// Width per unit of height — `ChevronIcon` sizes by the long side, which
