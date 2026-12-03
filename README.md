@@ -18,7 +18,7 @@ callbacks; the component renders and reports user intent back to you.
 Swift Package Manager. Add the dependency to your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/dashpay/DashUIKit.git", exact: "1.1.0")
+.package(url: "https://github.com/dashpay/DashUIKit.git", exact: "X.Y.Z") // the latest tag under Releases
 ```
 
 …or in Xcode: **File ▸ Add Package Dependencies…** and paste the repo URL.
