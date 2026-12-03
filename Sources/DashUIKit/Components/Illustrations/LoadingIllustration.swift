@@ -15,7 +15,6 @@
 //  limitations under the License.
 //
 
-import Combine
 import SwiftUI
 
 // MARK: - LoadingIllustration
@@ -62,25 +61,21 @@ public struct LoadingSpinner: View {
     public let color: Color
     /// Number of spokes in the ring.
     public let spokeCount: Int
-    /// Seconds for the bright head to travel once around the ring.
+    /// Seconds for the bright head to travel once around the ring. A step lasts at least
+    /// 1/60 s, so a ring of 12 spokes takes at least 0.2 s.
     public let duration: Double
 
-    /// Index of the currently-brightest spoke; advances clockwise on each timer tick.
+    /// Index of the currently-brightest spoke; advances clockwise on each step.
     @State private var phase = 0
-    /// Fires once per spoke step (duration / spokeCount). Created once so it isn't restarted
-    /// on every body re-evaluation; connected on appear and cancelled on disappear so no timer
-    /// runs while the view is off-screen.
-    private let timer: Timer.TimerPublisher
-    /// Handle for the connected timer; `nil` while the view is off-screen.
-    @State private var timerCancellable: Cancellable?
+    /// Called after each step with the new `phase`. For tests. Stepping keeps the closure it
+    /// started with until it restarts.
+    var onStep: ((Int) -> Void)?
 
     public init(size: CGFloat = 61.73, color: Color = defaultColor, spokeCount: Int = 12, duration: Double = 1) {
         self.size = size
         self.color = color
         self.spokeCount = max(spokeCount, 1)
         self.duration = duration
-        self.timer = Timer
-            .publish(every: duration / Double(max(spokeCount, 1)), on: .main, in: .common)
     }
 
     private var stepInterval: Double { duration / Double(max(spokeCount, 1)) }
@@ -99,28 +94,44 @@ public struct LoadingSpinner: View {
             }
         }
         .frame(width: size, height: size)
-        .onReceive(timer) { _ in
-            // Step the bright head one spoke clockwise; crossfade the opacities.
-            withAnimation(.linear(duration: stepInterval)) {
-                phase = (phase + 1) % spokeCount
+        // A task, and not a publisher made in `init`: a parent that re-renders makes a new
+        // struct, while the task belongs to the view, from its appearance to its disappearance.
+        // NaN is unequal to itself, so it would restart the task on every render.
+        .task(id: Cadence(stepInterval: stepInterval.isNaN ? .infinity : stepInterval, spokeCount: spokeCount)) {
+            // `Duration` traps on a value that is not finite or too large: such a ring stands still.
+            guard stepInterval.isFinite, stepInterval < 86_400 else { return }
+            // A floor on the step, so that a short, zero or negative duration does not step
+            // the main actor more than 60 times a second.
+            let seconds = max(stepInterval, 1.0 / 60)
+            let step = Duration.seconds(seconds)
+            var next = ContinuousClock.now
+            while true {
+                // From the planned time, so that late wake-ups do not add up. Not in the past,
+                // so that the missed steps are not made up for in a burst.
+                next = max(next + step, .now)
+                try? await Task.sleep(until: next, clock: .continuous)
+                guard !Task.isCancelled else { return }
+                // Step the bright head one spoke clockwise; crossfade the opacities.
+                withAnimation(.linear(duration: seconds)) {
+                    phase = (phase + 1) % spokeCount
+                }
+                onStep?(phase)
             }
         }
-        .onAppear {
-            if timerCancellable == nil {
-                timerCancellable = timer.connect()
-            }
-        }
-        .onDisappear {
-            timerCancellable?.cancel()
-            timerCancellable = nil
-        }
+    }
+
+    /// What the stepping depends on: a change restarts it.
+    private struct Cadence: Equatable {
+        let stepInterval: Double
+        let spokeCount: Int
     }
 
     /// Graduated "comet-tail" opacity, brightest at the head (`phase`) and fading backward
     /// (counter-clockwise) along the ring.
     private func opacity(for index: Int) -> Double {
         guard spokeCount > 1 else { return 0.75 }
-        let distanceFromHead = (index - phase + spokeCount) % spokeCount
+        // `phase` may still count the spokes of a larger ring until the next step.
+        let distanceFromHead = (index - phase % spokeCount + spokeCount) % spokeCount
         return 0.2 + 0.55 * (1 - Double(distanceFromHead) / Double(spokeCount - 1))
     }
 }

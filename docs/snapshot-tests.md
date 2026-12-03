@@ -37,7 +37,7 @@ change fails when it moves a colour by more than ΔE 2, about the smallest diffe
 sees.
 
 Covered: `DashButton` (every style and size, enabled and disabled, icons, full width),
-`MenuItem`, `Toast` (every style but `.loading`, whose spinner animates on a timer), `SwitchView`, `NavigationBar`, `BottomSheet` and `SheetFeature`,
+`MenuItem`, `Toast` (every style but `.loading`, whose spinner steps on its own), `SwitchView`, `NavigationBar`, `BottomSheet` and `SheetFeature`,
 `SearchBar`, `TransactionView`, `SegmentedControl` (text and icon, each selection position of three segments,
 right to left, a taller container, a narrow width, a selection that matches no option),
 `NumericKeyboardView` (including `inProgress`), `VotePill`, `FilterBar`,
@@ -51,7 +51,7 @@ colours, title only, one description),
 `NavigationBarCircleButton`, `NavigationBarCircleMenu` (its label; the open menu is system UI),
 `SuccessIllustration`, `ErrorIllustration` and the code-drawn icons (`XmarkIcon`,
 `CheckmarkIcon`, `ChevronIcon`, `InfoRoundIcon`). `LoadingIllustration` and `LoadingSpinner` stay
-out: they animate on a timer, which moves them while the image is taken. A `ProgressView` spinner
+out: they step on their own, which moves them while the image is taken. A `ProgressView` spinner
 (`VotePill` busy, `Criteria` checking, `ReceiveEstimateView` loading, the `NumericKeyboardView`
 action button in progress) is drawn from the layer tree as one still frame, so it is covered. Every render is pinned to the Large text size, the
 simulator default. The type tokens are fixed sizes (`Font.system(size:)`), but SF Symbols
