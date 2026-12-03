@@ -115,6 +115,8 @@ raw value is the imageset name: `DashIcon.Menu.send.source` is the `DashIconSour
 Three bundled icons point along the reading direction and mirror in a right-to-left layout:
 `DashIcon.NavigationBar.back`, `DashIcon.Menu.logout` and `DashIcon.Features.selectedList`. Do
 not flip them again in the host. The other bundled icons are drawn the same in both directions.
+`ChevronIcon` mirrors too: `.left` and `.right` swap in a right-to-left layout, so pass the
+direction for a left-to-right layout and do not pick it from `layoutDirection`.
 
 VoiceOver reads an image drawn with `Image(dash:)` on its own, a `.custom` one by its asset name;
 inside a button that has text the image is not part of the label, except in a loading

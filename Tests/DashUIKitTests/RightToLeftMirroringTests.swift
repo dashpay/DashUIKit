@@ -45,21 +45,13 @@ final class RightToLeftMirroringTests: XCTestCase {
     }
 
     /// Every other bundled icon is drawn the same in both directions.
-    /// One entry per group in `Foundation/Icon_DashUI.swift`: add a new group here.
     func testTheOtherBundledIconsDoNotMirror() throws {
         let mirrored: Set<String> = [
             DashIcon.NavigationBar.back.assetName,
             DashIcon.Features.selectedList.assetName,
             DashIcon.Menu.logout.assetName,
         ]
-        let groups: [[any DashIconAsset]] = [
-            DashIcon.Common.allCases, DashIcon.Icons.allCases, DashIcon.Illustrations.allCases,
-            DashIcon.Features.allCases, DashIcon.Checkbox.allCases, DashIcon.SegmentedControl.allCases,
-            DashIcon.SearchBar.allCases, DashIcon.Menu.allCases, DashIcon.NavigationBar.allCases,
-            DashIcon.SystemMessage.allCases, DashIcon.Toast.allCases, DashIcon.Voting.allCases,
-            DashIcon.Other.allCases, DashIcon.AdditionalInfo.allCases, DashIcon.Transaction.allCases,
-        ]
-        for name in groups.joined().map(\.assetName) where !mirrored.contains(name) {
+        for name in DashIconGroups.all.joined().map(\.assetName) where !mirrored.contains(name) {
             let icon = Image(dash: .custom(name, bundle: .dashUIKit))
             // Every variant has its own files. Over gray, so that white and black artwork both show.
             for (scheme, scale) in [(ColorScheme.light, 2), (.light, 3), (.dark, 2), (.dark, 3)] {
