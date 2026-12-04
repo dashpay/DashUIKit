@@ -43,6 +43,29 @@ final class VoiceOverLabelTests: XCTestCase {
                        Text(verbatim: "Failed"))
     }
 
+    /// The row reads in its own order, title first, whatever the layout puts higher on screen.
+    func testATransactionRowReadsTitleFirstAndTheAmountLast() {
+        let figure = DashAmountFormat.string(forDuffs: 150_000_000,
+                                             maximumFractionDigits: DashAmountFormat.defaultMaximumFractionDigits)
+        let row = TransactionView(icon: DashIcon.Transaction.received.source,
+                                  secondaryIcon: DashIcon.Transaction.error.source,
+                                  title: "Converted", subtitle: "8:34 AM", details: "Processing",
+                                  dashAmount: -150_000_000, fiat: "$ 40", trailingStatusText: "Locked")
+        XCTAssertEqual(row.accessibilitySummary, joined(["Converted", "8:34 AM", "Processing", "Locked", "-\(figure) Dash", "$ 40"]))
+
+        let named = row.secondaryIconAccessibilityLabel(Text(verbatim: "Failed"))
+        XCTAssertEqual(named.accessibilitySummary,
+                       joined(["Converted", "8:34 AM", "Processing", "Failed", "Locked", "-\(figure) Dash", "$ 40"]))
+
+        let bare = TransactionView(icon: DashIcon.Transaction.received.source, title: "Received", dashAmount: 150_000_000)
+        XCTAssertEqual(bare.accessibilitySummary, joined(["Received", "\(figure) Dash"]))
+    }
+
+    private func joined(_ parts: [String]) -> Text {
+        let texts = parts.map { Text(verbatim: $0) }
+        return texts.dropFirst().reduce(texts[0]) { $0 + Text(verbatim: ", ") + $1 }
+    }
+
     func testEveryInfoMarkIsUnnamedUntilTheHostNamesIt() {
         for info in [MenuItemInfo.icon(DashIcon.Menu.masternodeKeys.source), .round(color: Color.dash.gray300Alpha70)] {
             let item = MenuItem(title: "Keys", info: info)
