@@ -121,6 +121,25 @@ public struct TransactionView: View {
         .padding(.vertical, Layout.vPadding)
         .padding(.horizontal, Layout.hPadding)
         .contentShape(Rectangle())
+        // One element read in the row's order. Left to its children, VoiceOver reads them by
+        // position, and the vertically centered amount comes before the title.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilitySummary)
+    }
+
+    /// The row as VoiceOver reads it: "Received, 8:34 AM, Processing, -1.5 Dash, $ 0.34". The
+    /// icons are left out, except a `secondaryIcon` the host named.
+    var accessibilitySummary: Text {
+        var parts: [Text] = []
+        if let topText { parts.append(Text(verbatim: topText)) }
+        parts.append(Text(verbatim: title))
+        if let subtitle { parts.append(Text(verbatim: subtitle)) }
+        if let details { parts.append(Text(verbatim: details)) }
+        if secondaryIcon != nil, let secondaryIconLabel { parts.append(secondaryIconLabel) }
+        if let trailingStatusText { parts.append(Text(verbatim: trailingStatusText)) }
+        parts.append(Text(verbatim: DashAmount(amount: dashAmount, sign: amountSign).accessibilityText))
+        if let fiat { parts.append(Text(verbatim: fiat)) }
+        return parts.dropFirst().reduce(parts[0]) { $0 + Text(verbatim: ", ") + $1 }
     }
 
     // MARK: - Icon
