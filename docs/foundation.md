@@ -132,9 +132,9 @@ hide the icon that only decorates their text: the leading icon of `MenuItem`, `R
 `SearchBar`, the success and error illustrations, and the glyph inside the bar's own buttons and
 menu (`NavigationBarElement.button`, `NavigationBarCircleButton`, `NavigationBarCircleMenu`), which
 carry the label. `NavigationBarElement.icon` and `NavigationBarCircleIcon` on their own stay
-readable: a host button built from them gives itself an `accessibilityLabel`. `DashAmount` reads as one
-element, the figure and its currency ("1.5 Dash"), instead of the figure and the symbol's asset
-name. Two icons can carry information of their own, so the host names them and they stay hidden
+readable: a host button built from them gives itself an `accessibilityLabel`. `DashAmount`, the balance of
+`DashBalanceView` and a `SwapAmountView` amount shown with the Dash logo read as one element, the
+figure and its currency ("1.5 Dash"), instead of the figure and the symbol's asset name. Two icons can carry information of their own, so the host names them and they stay hidden
 until it does: `TransactionView.secondaryIcon` through `secondaryIconAccessibilityLabel(_:)` and a
 `MenuItem`'s `info` mark, `.round` or `.icon`, through `MenuItem.infoAccessibilityLabel(_:)`. Still read on their own:
 `TransactionView.amountAccessorySystemImage`, an SF Symbol read by its system name, and an image you
