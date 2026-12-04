@@ -42,6 +42,7 @@ public struct DashBalanceView: View {
 
                 dashSymbol
             }
+            .dashAmountAccessibility(balance)
             .foregroundStyle(Color.dash.primaryText)
 
             if let fiat {

@@ -113,11 +113,15 @@ public struct DashAmount: View {
 
     /// The amount as VoiceOver reads it: sign, figure and the currency, "1.5 Dash".
     var accessibilityText: String {
-        let figure = (signPrefix ?? "")
-            + DashAmountFormat.string(forDuffs: abs(amount), maximumFractionDigits: maximumFractionDigits)
-        return String(format: NSLocalizedString("%@ Dash", bundle: .module,
-                                                comment: "DashUIKit: an amount as VoiceOver reads it, \"1.5 Dash\""),
-                      figure)
+        Self.spokenAmount((signPrefix ?? "")
+            + DashAmountFormat.string(forDuffs: abs(amount), maximumFractionDigits: maximumFractionDigits))
+    }
+
+    /// A Dash figure as VoiceOver reads it, with the currency the symbol shows: "1.5 Dash".
+    static func spokenAmount(_ figure: String) -> String {
+        String(format: NSLocalizedString("%@ Dash", bundle: .module,
+                                         comment: "DashUIKit: an amount as VoiceOver reads it, \"1.5 Dash\""),
+               figure)
     }
 
     private var signPrefix: String? {
@@ -126,6 +130,20 @@ public struct DashAmount: View {
         case .none:         return nil
         case .negativeOnly: return amount < 0 ? "-" : nil
         case .always:       return amount > 0 ? "+" : "-"
+        }
+    }
+}
+
+extension View {
+    /// Reads a figure followed by the Dash symbol as one element, "1.5 Dash". Unchanged when the
+    /// symbol is not shown. Without it VoiceOver reads the figure, then the symbol's asset name.
+    @ViewBuilder
+    func dashAmountAccessibility(_ figure: String, showsSymbol: Bool = true) -> some View {
+        if showsSymbol {
+            accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: DashAmount.spokenAmount(figure)))
+        } else {
+            self
         }
     }
 }
