@@ -121,10 +121,10 @@ public struct BottomSheet<Content: View>: View {
 
     private var grabber: some View {
         Rectangle()
-            .foregroundColor(.clear)
+            .foregroundStyle(Color.clear)
             .frame(width: 36, height: 5)
             .background(Color.dash.grabberFill)
-            .cornerRadius(5)
+            .clipShape(.rect(cornerRadius: 5, style: .circular))
     }
 
     private var isCloseButtonActive: Bool {
@@ -165,7 +165,7 @@ public struct BottomSheet<Content: View>: View {
             central: {
                 Text(title)
                     .dashFont(.subheadMedium)
-                    .foregroundColor(.dash.primaryText)
+                    .foregroundStyle(Color.dash.primaryText)
             },
             trailing: {
                 if showsCloseButton {
@@ -549,11 +549,11 @@ enum SelfSizingSheetHeight {
         VStack(alignment: .leading, spacing: 16) {
             Text("Greedy content")
                 .dashFont(.calloutMedium)
-                .foregroundColor(.dash.primaryText)
+                .foregroundStyle(Color.dash.primaryText)
 
             Text("Fills the available sheet height.")
                 .dashFont(.body)
-                .foregroundColor(.dash.secondaryText)
+                .foregroundStyle(Color.dash.secondaryText)
         }
         .padding()
     }
@@ -572,7 +572,7 @@ enum SelfSizingSheetHeight {
                     ForEach(1...20, id: \.self) { row in
                         Text("Row \(row)")
                             .dashFont(.body)
-                            .foregroundColor(.dash.primaryText)
+                            .foregroundStyle(Color.dash.primaryText)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
@@ -596,11 +596,11 @@ enum SelfSizingSheetHeight {
         VStack(alignment: .leading, spacing: 12) {
             Text("Natural height content")
                 .dashFont(.calloutMedium)
-                .foregroundColor(.dash.primaryText)
+                .foregroundStyle(Color.dash.primaryText)
 
             Text("Use this with selfSizingSheet() so the sheet snaps to content height.")
                 .dashFont(.body)
-                .foregroundColor(.dash.secondaryText)
+                .foregroundStyle(Color.dash.secondaryText)
         }
         .padding()
     }
@@ -616,11 +616,11 @@ enum SelfSizingSheetHeight {
         VStack(alignment: .leading, spacing: 12) {
             Text("Cards on a tinted sheet")
                 .dashFont(.calloutMedium)
-                .foregroundColor(.dash.primaryText)
+                .foregroundStyle(Color.dash.primaryText)
 
             Text("The host picks the fill; cards drawn on top keep their own.")
                 .dashFont(.body)
-                .foregroundColor(.dash.secondaryText)
+                .foregroundStyle(Color.dash.secondaryText)
                 .modifier(MenuViewModifier())
         }
         .padding()
@@ -637,7 +637,7 @@ enum SelfSizingSheetHeight {
         ) {
             Text("Swipe or use the close button.")
                 .dashFont(.body)
-                .foregroundColor(.dash.secondaryText)
+                .foregroundStyle(Color.dash.secondaryText)
                 .padding()
         }
 
@@ -649,7 +649,7 @@ enum SelfSizingSheetHeight {
         ) {
             Text("The dimmed close button and swipe are disabled.")
                 .dashFont(.body)
-                .foregroundColor(.dash.secondaryText)
+                .foregroundStyle(Color.dash.secondaryText)
                 .padding()
         }
 
@@ -662,7 +662,7 @@ enum SelfSizingSheetHeight {
         ) {
             Text("The swipe is blocked, but the close button still reaches the host.")
                 .dashFont(.body)
-                .foregroundColor(.dash.secondaryText)
+                .foregroundStyle(Color.dash.secondaryText)
                 .padding()
         }
 
@@ -674,7 +674,7 @@ enum SelfSizingSheetHeight {
         ) {
             Text("The host intentionally provides no close control.")
                 .dashFont(.body)
-                .foregroundColor(.dash.secondaryText)
+                .foregroundStyle(Color.dash.secondaryText)
                 .padding()
         }
     }

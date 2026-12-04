@@ -44,7 +44,7 @@ public struct SwitchView: View {
         .padding(Constants.switchTrackPadding)
         .frame(width: Constants.switchTrackWidth, alignment: .leading)
         .background(trackFill)
-        .cornerRadius(Constants.switchTrackRadius)
+        .clipShape(.rect(cornerRadius: Constants.switchTrackRadius, style: .circular))
         .animation(.easeInOut(duration: Constants.animationDuration), value: isOn)
         .contentShape(Rectangle())
         .onTapGesture { isOn.toggle() }
