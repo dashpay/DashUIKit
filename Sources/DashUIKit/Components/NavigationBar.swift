@@ -187,7 +187,8 @@ public enum NavigationBarElement: String, CaseIterable {
     /// own, say. `nil` or an empty string keeps the element's fixed identifier.
     public func button(accessibilityIdentifier: String?, action: @escaping () -> Void) -> some View {
         NavigationBarButton(accessibilityLabel: Text(accessibilityLabelText), action: action) {
-            icon
+            // The button carries the label; the glyph alone is read by its asset name.
+            icon.accessibilityHidden(true)
         }
         .accessibilityIdentifier(self.accessibilityIdentifier(accessibilityIdentifier))
     }

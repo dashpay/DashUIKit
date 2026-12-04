@@ -40,7 +40,8 @@ public struct NavigationBarCircleButton: View {
 
     public var body: some View {
         NavigationBarButton(accessibilityLabel: accessibilityLabel, action: action) {
-            NavigationBarCircleIcon(icon)
+            // The button carries the label; the glyph alone is read by its asset name.
+            NavigationBarCircleIcon(icon).accessibilityHidden(true)
         }
     }
 }
