@@ -136,9 +136,8 @@ readable: a host button built from them gives itself an `accessibilityLabel`. `D
 `DashBalanceView` and a `SwapAmountView` amount shown with the Dash logo read as one element, the
 figure and its currency ("1.5 Dash"), instead of the figure and the symbol's asset name. Two icons can carry information of their own, so the host names them and they stay hidden
 until it does: `TransactionView.secondaryIcon` through `secondaryIconAccessibilityLabel(_:)` and a
-`MenuItem`'s `info` mark, `.round` or `.icon`, through `MenuItem.infoAccessibilityLabel(_:)`. Still read on their own:
-`TransactionView.amountAccessorySystemImage`, an SF Symbol read by its system name, and an image you
-pass in a view slot, such as the icon of `SheetFeature`'s view-builder initializer.
+`MenuItem`'s `info` mark, `.round` or `.icon`, through `MenuItem.infoAccessibilityLabel(_:)`. Still read on its own: an
+image you pass in a view slot, such as the icon of `SheetFeature`'s view-builder initializer.
 
 A `TransactionView` row reads as one element in its own order: top text, title, subtitle,
 details, the named badge, the status text, the amount and the fiat value. Its icons are not read,
