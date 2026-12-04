@@ -106,8 +106,8 @@ struct ScrollViewWithOnScrollChanged_Previews: PreviewProvider {
                         Color.red.opacity(0.4)
                             .frame(maxWidth: .infinity)
                             .frame(height: 160)
-                            .cornerRadius(10)
-                            .overlay(Text("Row \(index)"))
+                            .clipShape(.rect(cornerRadius: 10, style: .circular))
+                            .overlay { Text("Row \(index)") }
                     }
                 }
                 .padding()
