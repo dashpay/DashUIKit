@@ -112,7 +112,7 @@ public struct DashAmount: View {
     }
 
     /// The amount as VoiceOver reads it: sign, figure and the currency, "1.5 Dash".
-    private var accessibilityText: String {
+    var accessibilityText: String {
         let figure = (signPrefix ?? "")
             + DashAmountFormat.string(forDuffs: abs(amount), maximumFractionDigits: maximumFractionDigits)
         return String(format: NSLocalizedString("%@ Dash", bundle: .module,
