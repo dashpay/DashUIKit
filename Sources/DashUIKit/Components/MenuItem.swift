@@ -150,17 +150,20 @@ public struct MenuItem: View {
                     .foregroundStyle(isEnabled ? Color.dash.primaryText : Color.dash.secondaryText)
 
                 if let info {
-                    switch info {
-                    case .round(let color):
-                        InfoRoundIcon(size: 19, color: color)
-                            .frame(width: 20, height: 20, alignment: .center)
-                    case .icon(let icon):
-                        Image(dash: icon)
-                            .frame(width: 20, height: 20, alignment: .center)
-                            // Without a label VoiceOver would read the asset's name.
-                            .accessibilityHidden(infoLabel == nil)
-                            .accessibilityLabel(infoLabel ?? Text(verbatim: ""))
+                    Group {
+                        switch info {
+                        case .round(let color):
+                            InfoRoundIcon(size: 19, color: color)
+                        case .icon(let icon):
+                            Image(dash: icon)
+                        }
                     }
+                    .frame(width: 20, height: 20, alignment: .center)
+                    // Without a label VoiceOver would read an icon's asset name.
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(infoLabel ?? Text(verbatim: ""))
+                    .accessibilityAddTraits(.isImage)
+                    .accessibilityHidden(infoLabel == nil)
                 }
             }
 
@@ -235,6 +238,23 @@ public struct MenuItem: View {
         info: .round(color: Color.dash.gray300Alpha70),
         accessory: .text("0.0001 DASH")
     )
+    .padding(.horizontal)
+}
+
+#Preview("Info with a VoiceOver label") {
+    VStack {
+        MenuItem(
+            title: "Network fee",
+            info: .round(color: Color.dash.gray300Alpha70),
+            accessory: .text("0.0001 DASH")
+        )
+        .infoAccessibilityLabel(Text(verbatim: "Estimated"))
+        MenuItem(
+            title: "Keys",
+            info: .icon(.system("key.fill"))
+        )
+        .infoAccessibilityLabel(Text(verbatim: "Has keys"))
+    }
     .padding(.horizontal)
 }
 
@@ -374,7 +394,8 @@ public struct MenuItem: View {
 #endif
 
 public extension MenuItem {
-    /// What VoiceOver reads for an `info` icon, when it says something the title does not. A
+    /// What VoiceOver reads for the `info` mark, `.round` or `.icon`, when it says something the
+    /// title does not. A
     /// `Text`, localized by the host. Without it the icon is hidden from VoiceOver.
     func infoAccessibilityLabel(_ label: Text) -> Self {
         var copy = self

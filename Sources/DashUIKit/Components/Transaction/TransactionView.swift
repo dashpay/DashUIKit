@@ -269,6 +269,21 @@ public struct TransactionView: View {
     .background(Color.dash.primaryBackground)
 }
 
+#Preview("Badge with a VoiceOver label") {
+    TransactionView(
+        icon: .system("arrow.left.arrow.right.circle.fill"),
+        secondaryIcon: DashIcon.AdditionalInfo.error.source,
+        title: "Converted · USDT/DASH",
+        subtitle: "8:34 AM",
+        dashAmount: 150_000_000,
+        amountSign: .always,
+        fiat: "150 USDT"
+    )
+    .secondaryIconAccessibilityLabel(Text(verbatim: "Failed"))
+    .padding(.horizontal)
+    .background(Color.dash.primaryBackground)
+}
+
 #Preview("Grouped set") {
     TransactionView(
         icon: .system("circle.grid.2x2.fill"),

@@ -40,7 +40,9 @@ public struct NavigationBarCircleMenu<Content: View>: View {
         Menu {
             content
         } label: {
+            // The menu carries the label; the glyph alone is read by its asset name.
             NavigationBarCircleIcon(icon)
+                .accessibilityHidden(true)
                 .navigationBarTouchArea()
         }
         .menuStyle(.button)
