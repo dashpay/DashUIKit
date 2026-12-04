@@ -208,6 +208,7 @@ public struct SwapAmountView: View {
                     .frame(width: dashSize?.width, height: dashSize?.height)
             }
         }
+        .dashAmountAccessibility((symbol ?? "") + displayAmount, showsSymbol: showDashLogo)
     }
 
     private func secondaryAmountView(font: Font, dashSize: CGSize? = nil) -> some View {
@@ -227,6 +228,7 @@ public struct SwapAmountView: View {
                     .frame(width: dashSize?.width, height: dashSize?.height)
             }
         }
+        .dashAmountAccessibility((secondarySymbol ?? "") + displaySecondary, showsSymbol: showSecondaryDashLogo)
     }
 
     // MARK: Display normalisers
@@ -477,6 +479,7 @@ private struct AnimatedSwapLayout: View {
                     .frame(width: dashSize.width, height: dashSize.height)
             }
         }
+        .dashAmountAccessibility((symbol ?? "") + displayText, showsSymbol: showLogo)
     }
 
     private var displayAmount: String {

@@ -32,6 +32,8 @@ final class VoiceOverLabelTests: XCTestCase {
         XCTAssertEqual(DashAmount(amount: 150_000_000, sign: .always).accessibilityText, "+\(figure) Dash")
         XCTAssertEqual(DashAmount(amount: 150_000_000, sign: .none).accessibilityText, "\(figure) Dash")
         XCTAssertEqual(DashAmount(amount: -150_000_000, sign: .none).accessibilityText, "\(figure) Dash")
+        // DashBalanceView and SwapAmountView speak a host-formatted figure the same way.
+        XCTAssertEqual(DashAmount.spokenAmount("1.5"), "1.5 Dash")
     }
 
     func testABadgeIsUnnamedUntilTheHostNamesIt() {
