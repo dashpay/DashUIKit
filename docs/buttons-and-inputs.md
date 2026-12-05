@@ -116,7 +116,7 @@ File `Components/AddressFieldView.swift` · **UIKit only**
 
 A labeled crypto-address input with a trailing action button (scan-QR when empty, clear
 when filled), error styling, and a multi-line read-out state. Uses a vertical
-axis field (1–2 lines).
+axis field (1–2 lines), or one line with `.singleLine()`.
 
 Also the general-purpose text input: its three parts — label, field, help text — are the
 design system's `Input` component, so it is what any labeled field is built from, not
@@ -180,6 +180,17 @@ modifiers that return another view type:
 ```swift
 AddressFieldView(text: $address, label: "BTC address", placeholder: "Enter address", hasError: false)
     .fieldIdentifier("sell_address_field")
+```
+
+The field wraps to two lines, and Return breaks the line, so a host's `onSubmit` never runs
+there. For a short value (a username, a key, a search query) `.singleLine()` draws one line,
+and Return runs `onSubmit` and leaves the text alone. Call it first, like `.fieldIdentifier(_:)`:
+
+```swift
+AddressFieldView(text: $username, label: "Username", placeholder: "Enter a username", hasError: false)
+    .singleLine()
+    .submitLabel(.done)
+    .onSubmit(checkUsername)
 ```
 
 ---

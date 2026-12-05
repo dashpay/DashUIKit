@@ -66,6 +66,8 @@ public struct AddressFieldView<Accessory: View>: View {
     /// still overrides it — a name can be well-formed and still refused.
     private let isAccepted: Bool
     private(set) var fieldIdentifier: String?
+    /// One line, set with `singleLine()`: Return submits instead of breaking the line.
+    private(set) var isSingleLine = false
 
     @FocusState private var isTextFieldFocused: Bool
 
@@ -227,6 +229,15 @@ public extension AddressFieldView {
         copy.fieldIdentifier = identifier
         return copy
     }
+
+    /// Draws the field as one line, for a short value such as a username or a key. The keyboard's
+    /// Return then runs the host's `onSubmit` and leaves the text alone; in the default field it
+    /// breaks the line, and the text wraps to two lines. Call it first, like `fieldIdentifier(_:)`.
+    func singleLine() -> Self {
+        var copy = self
+        copy.isSingleLine = true
+        return copy
+    }
 }
 
 extension AddressFieldView {
@@ -246,18 +257,27 @@ extension AddressFieldView {
         .accessibilityIdentifier(ControlIdentifier.addressFieldPaste.rawValue)
     }
 
+    /// A field with an axis takes Return as a line break, so only the one without submits.
+    @ViewBuilder
+    private var textFieldControl: some View {
+        if isSingleLine {
+            TextField("", text: $text, prompt: prompt)
+        } else {
+            TextField("", text: $text, prompt: prompt, axis: .vertical)
+                .lineLimit(1...2)
+        }
+    }
+
+    /// A prompt must stay a `Text`; `dashFont` returns `some View`, and a
+    /// line height cannot be applied to `Text` anyway.
+    private var prompt: Text {
+        Text(placeholder)
+            .font(Font.dash.subhead)
+            .foregroundStyle(placeholderColor)
+    }
+
     private var textField: some View {
-        TextField(
-            "",
-            text: $text,
-            // A prompt must stay a `Text`; `dashFont` returns `some View`, and a
-            // line height cannot be applied to `Text` anyway.
-            prompt: Text(placeholder)
-                .font(Font.dash.subhead)
-                .foregroundStyle(placeholderColor),
-            axis: .vertical
-        )
-        .lineLimit(1...2)
+        textFieldControl
         .dashFont(.subhead)
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
@@ -446,6 +466,27 @@ extension AddressFieldView {
         hasError: false, errorText: nil,
         onScanQR: {}
     )
+    .padding()
+}
+
+#Preview("Single line") {
+    // A short value, and an address longer than the field: one line, the end cut off.
+    VStack(spacing: 20) {
+        AddressFieldView(
+            text: .constant("satoshi"),
+            label: "Username",
+            placeholder: "Enter a username",
+            hasError: false
+        )
+        .singleLine()
+        AddressFieldView(
+            text: .constant("bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh"),
+            label: "Masternode voting key",
+            placeholder: "Paste or scan the key",
+            hasError: false
+        )
+        .singleLine()
+    }
     .padding()
 }
 
