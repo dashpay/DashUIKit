@@ -38,15 +38,15 @@ final class AddressFieldViewAccessibilityTests: XCTestCase {
         XCTAssertEqual(make().fieldIdentifier("first").fieldIdentifier("second").fieldIdentifier, "second")
     }
 
-    func testTheFieldWrapsUnlessTheHostAsksForOneLine() {
-        XCTAssertFalse(make().isSingleLine)
-        XCTAssertTrue(make().singleLine().isSingleLine)
+    func testReturnRunsNothingUnlessTheHostSetsIt() {
+        XCTAssertNil(make().onReturn)
+        var ran = false
+        make().onReturn { ran = true }.onReturn?()
+        XCTAssertTrue(ran)
     }
 
-    func testOneLineKeepsTheFieldIdentifier() {
-        let field = make().fieldIdentifier("username").singleLine()
-        XCTAssertTrue(field.isSingleLine)
-        XCTAssertEqual(field.fieldIdentifier, "username")
+    func testSettingWhatReturnRunsKeepsTheFieldIdentifier() {
+        XCTAssertEqual(make().fieldIdentifier("username").onReturn {}.fieldIdentifier, "username")
     }
 
     func testSettingTheIdentifierLeavesTheOriginalViewUnchanged() {

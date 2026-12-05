@@ -111,29 +111,6 @@ final class AddressFieldViewSnapshotTests: XCTestCase {
     }
 
     /// A host's badge on the label row, opposite the label.
-    /// One line: a short value, and an address that would wrap in the default field stays on
-    /// one line instead.
-    func testSingleLine() throws {
-        let view = VStack(spacing: 20) {
-            AddressFieldView(
-                text: .constant("satoshi"),
-                label: "Username",
-                placeholder: "Enter a username",
-                hasError: false
-            )
-            .singleLine()
-            AddressFieldView(
-                text: .constant(Self.address),
-                label: "Destination address",
-                placeholder: "BTC address",
-                hasError: false,
-                onScanQR: {}
-            )
-            .singleLine()
-        }
-        try assertComponentSnapshots(of: view, named: "single-line")
-    }
-
     func testLabelAccessory() throws {
         let view = AddressFieldView(
             text: .constant("yV1D1ivvSUyKPJnbFmzSTVh1MyZ3JbeVkY"),

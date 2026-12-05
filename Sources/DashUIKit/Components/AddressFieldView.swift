@@ -52,7 +52,7 @@ public struct AddressFieldView<Accessory: View>: View {
     /// controls that act live inside the field itself.
     private let accessory: Accessory
     /// Lets the host raise and dismiss the keyboard — focus on appear, blur
-    /// before presenting a sheet. The field still owns its `@FocusState`; this
+    /// before presenting a sheet. The field still owns its focus state; this
     /// mirrors it in both directions so the host does not need one. `nil` means
     /// the field is the only one deciding, which is what every existing caller
     /// does.
@@ -66,10 +66,10 @@ public struct AddressFieldView<Accessory: View>: View {
     /// still overrides it — a name can be well-formed and still refused.
     private let isAccepted: Bool
     private(set) var fieldIdentifier: String?
-    /// One line, set with `singleLine()`: Return submits instead of breaking the line.
-    private(set) var isSingleLine = false
+    /// What Return runs, set with `onReturn(_:)`. Return never enters the text; it closes the keyboard.
+    private(set) var onReturn: (() -> Void)?
 
-    @FocusState private var isTextFieldFocused: Bool
+    @State private var isTextFieldFocused = false
 
     public init(
         text: Binding<String>,
@@ -230,12 +230,12 @@ public extension AddressFieldView {
         return copy
     }
 
-    /// Draws the field as one line, for a short value such as a username or a key. The keyboard's
-    /// Return then runs the host's `onSubmit` and leaves the text alone; in the default field it
-    /// breaks the line, and the text wraps to two lines. Call it first, like `fieldIdentifier(_:)`.
-    func singleLine() -> Self {
+    /// What the keyboard's Return key runs, after it closes the keyboard: the field holds one value,
+    /// so Return never enters a line break. It stands in for `onSubmit`, which this field does not
+    /// run. Call it first, like `fieldIdentifier(_:)`.
+    func onReturn(_ action: @escaping () -> Void) -> Self {
         var copy = self
-        copy.isSingleLine = true
+        copy.onReturn = action
         return copy
     }
 }
@@ -257,36 +257,28 @@ extension AddressFieldView {
         .accessibilityIdentifier(ControlIdentifier.addressFieldPaste.rawValue)
     }
 
-    /// A field with an axis takes Return as a line break, so only the one without submits.
-    @ViewBuilder
-    private var textFieldControl: some View {
-        if isSingleLine {
-            TextField("", text: $text, prompt: prompt)
-        } else {
-            TextField("", text: $text, prompt: prompt, axis: .vertical)
-                .lineLimit(1...2)
-        }
-    }
-
-    /// A prompt must stay a `Text`; `dashFont` returns `some View`, and a
-    /// line height cannot be applied to `Text` anyway.
-    private var prompt: Text {
-        Text(placeholder)
-            .font(Font.dash.subhead)
-            .foregroundStyle(placeholderColor)
-    }
-
     private var textField: some View {
-        textFieldControl
-        .dashFont(.subhead)
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-        .foregroundStyle(contentColor)
-        .tint(Color.dash.primaryText)
-        .focused($isTextFieldFocused)
-        .disabled(isDisabled)
-        .accessibilityLabel(label)
-        .accessibilityIdentifier(fieldIdentifier ?? "", isEnabled: fieldIdentifier != nil)
+        AddressFieldTextView(
+            text: $text,
+            isFocused: $isTextFieldFocused,
+            textColor: contentColor,
+            tintColor: Color.dash.primaryText,
+            isEditable: !isDisabled,
+            accessibilityLabel: label,
+            accessibilityIdentifier: fieldIdentifier,
+            onReturn: onReturn
+        )
+        .overlay(alignment: .topLeading) {
+            if text.isEmpty {
+                Text(placeholder)
+                    .font(Font.dash.subhead)
+                    .foregroundStyle(placeholderColor)
+                    .lineLimit(1)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.vertical, AddressFieldTextView.verticalPadding)
     }
 
     private var actionButton: some View {
@@ -466,27 +458,6 @@ extension AddressFieldView {
         hasError: false, errorText: nil,
         onScanQR: {}
     )
-    .padding()
-}
-
-#Preview("Single line") {
-    // A short value, and an address longer than the field: one line, the end cut off.
-    VStack(spacing: 20) {
-        AddressFieldView(
-            text: .constant("satoshi"),
-            label: "Username",
-            placeholder: "Enter a username",
-            hasError: false
-        )
-        .singleLine()
-        AddressFieldView(
-            text: .constant("bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh"),
-            label: "Masternode voting key",
-            placeholder: "Paste or scan the key",
-            hasError: false
-        )
-        .singleLine()
-    }
     .padding()
 }
 
