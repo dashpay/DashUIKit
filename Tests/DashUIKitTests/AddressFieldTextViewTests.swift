@@ -72,6 +72,25 @@ final class AddressFieldTextViewTests: XCTestCase {
         XCTAssertTrue(isFocused)
     }
 
+    /// One and two lines as TextKit lays them out, with the field's attributes.
+    private func laidOutHeight(_ string: String, width: CGFloat) -> CGFloat {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineSpacing = AddressFieldTextView.lineSpacing
+        let view = UITextView(usingTextLayoutManager: false)
+        view.textContainerInset = .zero
+        view.textContainer.lineFragmentPadding = 0
+        view.isScrollEnabled = false
+        view.attributedText = NSAttributedString(
+            string: string, attributes: [.font: AddressFieldTextView.font, .paragraphStyle: paragraph])
+        return view.sizeThatFits(CGSize(width: width, height: CGFloat.greatestFiniteMagnitude)).height
+    }
+
+    func testTheFieldIsTallEnoughForBothLines() {
+        let address = "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh"
+        XCTAssertEqual(AddressFieldTextView.height(lines: 1), laidOutHeight(address, width: .greatestFiniteMagnitude))
+        XCTAssertEqual(AddressFieldTextView.height(lines: 2), laidOutHeight(address, width: 250))
+    }
+
     func testOtherTextIsTypedAsIs() {
         let view = textView("ab", selected: NSRange(location: 2, length: 0))
         XCTAssertTrue(coordinator().textView(view, shouldChangeTextIn: NSRange(location: 2, length: 0), replacementText: "c"))

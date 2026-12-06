@@ -35,9 +35,21 @@ struct AddressFieldTextView: UIViewRepresentable {
 
     static let font = UIFont.systemFont(ofSize: DashTextStyle.subhead.size)
     static let maximumLines = 2
-    /// The room `dashLineHeight` adds above and below the text of a `subhead` field, as SwiftUI's
-    /// `TextField` drew it: a field's lines sit at the font's own height, without line spacing.
-    static let verticalPadding = max(DashTextStyle.subhead.lineHeight - font.lineHeight, 0) / 2
+    /// One line as TextKit lays it out. It can be taller than `font.lineHeight` (a line rounded
+    /// up to a whole point), and a view sized from the font alone has no room for its last line.
+    @MainActor static let lineHeight: CGFloat = {
+        let view = UITextView(usingTextLayoutManager: false)
+        view.textContainerInset = .zero
+        view.textContainer.lineFragmentPadding = 0
+        view.isScrollEnabled = false
+        view.attributedText = NSAttributedString(string: "0", attributes: [.font: font])
+        let unbounded = CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        return view.sizeThatFits(unbounded).height
+    }()
+    /// The room `dashLineHeight` adds to a line of `subhead` text: between two lines, and half of
+    /// it above the first and below the last, as SwiftUI's `TextField` drew it.
+    @MainActor static let lineSpacing = max(DashTextStyle.subhead.lineHeight - lineHeight, 0)
+    @MainActor static let verticalPadding = lineSpacing / 2
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -94,14 +106,23 @@ struct AddressFieldTextView: UIViewRepresentable {
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
         let width = proposal.width ?? UIView.layoutFittingExpandedSize.width
         let fitting = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
-        // Each line is as tall as the font, and there are at most `maximumLines`.
-        let lines = min(max(Int((fitting.height / Self.font.lineHeight).rounded()), 1), Self.maximumLines)
-        return CGSize(width: width, height: CGFloat(lines) * Self.font.lineHeight)
+        let pitch = Self.lineHeight + Self.lineSpacing
+        let lines = min(max(Int(((fitting.height + Self.lineSpacing) / pitch).rounded()), 1), Self.maximumLines)
+        return CGSize(width: width, height: Self.height(lines: lines))
+    }
+
+    /// The height TextKit lays `lines` lines out in: `lineSpacing` sits between two lines, not after
+    /// the last. A view any shorter leaves its last line out.
+    @MainActor static func height(lines: Int) -> CGFloat {
+        CGFloat(lines) * lineHeight + CGFloat(max(lines - 1, 0)) * lineSpacing
     }
 
     private func typingAttributes(in environment: EnvironmentValues) -> [NSAttributedString.Key: Any] {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineSpacing = Self.lineSpacing
         return [
             .font: Self.font,
+            .paragraphStyle: paragraph,
             .foregroundColor: UIColor(cgColor: textColor.resolve(in: environment).cgColor)
         ]
     }
