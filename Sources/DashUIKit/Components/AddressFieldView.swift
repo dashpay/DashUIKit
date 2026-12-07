@@ -258,25 +258,32 @@ extension AddressFieldView {
     }
 
     private var textField: some View {
-        AddressFieldTextView(
-            text: $text,
-            isFocused: $isTextFieldFocused,
-            textColor: contentColor,
-            tintColor: Color.dash.primaryText,
-            isEditable: !isDisabled,
-            accessibilityLabel: label,
-            accessibilityIdentifier: fieldIdentifier,
-            onReturn: onReturn
-        )
-        .overlay(alignment: .topLeading) {
+        // The placeholder takes part in the layout, so a long one wraps to a second line and the
+        // field grows to hold it, as the value does. The text sits on top and takes a tap on the
+        // first line; a tap on the placeholder's second line focuses the field too.
+        ZStack(alignment: .topLeading) {
             if text.isEmpty {
                 Text(placeholder)
                     .font(Font.dash.subhead)
+                    .lineSpacing(AddressFieldTextView.lineSpacing)
                     .foregroundStyle(placeholderColor)
-                    .lineLimit(1)
-                    .allowsHitTesting(false)
+                    .lineLimit(AddressFieldTextView.maximumLines)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture { if !isDisabled { isTextFieldFocused = true } }
                     .accessibilityHidden(true)
             }
+            AddressFieldTextView(
+                text: $text,
+                isFocused: $isTextFieldFocused,
+                textColor: contentColor,
+                tintColor: Color.dash.primaryText,
+                isEditable: !isDisabled,
+                placeholder: placeholder,
+                accessibilityLabel: label,
+                accessibilityIdentifier: fieldIdentifier,
+                onReturn: onReturn
+            )
         }
         .padding(.vertical, AddressFieldTextView.verticalPadding)
     }
@@ -385,6 +392,18 @@ extension AddressFieldView {
         text: .constant(""),
         label: "Destination address",
         placeholder: "BTC address",
+        hasError: false, errorText: nil,
+        onScanQR: {}
+    )
+    .padding()
+}
+
+#Preview("Empty, long placeholder") {
+    // A translated placeholder wraps to a second line, and the field grows to hold it.
+    AddressFieldView(
+        text: .constant(""),
+        label: "Destination address",
+        placeholder: "Introduzca la dirección de Dash o el nombre de usuario del destinatario",
         hasError: false, errorText: nil,
         onScanQR: {}
     )

@@ -36,6 +36,7 @@ final class AddressFieldTextViewTests: XCTestCase {
             textColor: .black,
             tintColor: .black,
             isEditable: true,
+            placeholder: "",
             accessibilityLabel: "Username",
             accessibilityIdentifier: nil,
             onReturn: { self.returns += 1 })
@@ -70,6 +71,21 @@ final class AddressFieldTextViewTests: XCTestCase {
         XCTAssertEqual(view.selectedRange, NSRange(location: 4, length: 0))
         XCTAssertEqual(returns, 0)
         XCTAssertTrue(isFocused)
+    }
+
+    func testOnlyAPlainLineBreakIsReturn() {
+        for input in ["\n\n", "\r\n", "\r", "\u{2028}"] {
+            text = "alice"
+            isFocused = true
+            let view = textView("alice", selected: NSRange(location: 1, length: 3))
+            let typed = coordinator().textView(view, shouldChangeTextIn: NSRange(location: 1, length: 3), replacementText: input)
+            XCTAssertFalse(typed, input.debugDescription)
+            XCTAssertEqual(view.text, "alice", input.debugDescription)
+            XCTAssertEqual(text, "alice", input.debugDescription)
+            XCTAssertEqual(view.selectedRange, NSRange(location: 1, length: 3), input.debugDescription)
+            XCTAssertEqual(returns, 0, input.debugDescription)
+            XCTAssertTrue(isFocused, input.debugDescription)
+        }
     }
 
     /// One and two lines as TextKit lays them out, with the field's attributes.

@@ -149,7 +149,9 @@ State-driven styling:
   but kept in the layout (opacity 0, non-interactive) so the field width/wrapping doesn't
   shift between focused/unfocused.
 - **Disabled:** field non-editable, action button omitted; label and entered text drop to
-  `secondaryText`, the placeholder to `tertiaryText` (the `MenuItem` disabled step).
+  `secondaryText`, the placeholder to `tertiaryText` (the `MenuItem` disabled step). Disabling
+  a focused field closes the keyboard and clears the host's `isFocused`, so enabling it again
+  does not bring the keyboard back.
 
 Label: `footnoteMedium` in `primaryText`. Placeholder: `subhead` in `textFieldPlaceholder`
 (#0A0A0D / white, both at 50 %). Scan button: the corner-brackets
@@ -158,7 +160,8 @@ Label: `footnoteMedium` in `primaryText`. Placeholder: `subhead` in `textFieldPl
 `showsClearButton: false` drops the trailing ✕ for a field short enough to clear by hand;
 with no `onScanQR` either, no trailing space is reserved at all.
 
-VoiceOver reads the field by its `label`, and a tap on the label or the space beside it
+VoiceOver reads the field by its `label`, the placeholder as its hint while it is empty, and
+a disabled field as dimmed. A tap on the label or the space beside it
 focuses the field while it is enabled; the accessory keeps its own taps. UI tests find the
 scan, clear and Paste buttons by their accessibility identifiers, `addressfield-scan`,
 `addressfield-clear` and `addressfield-paste`, which do not change with the language. With two
@@ -182,8 +185,9 @@ AddressFieldView(text: $address, label: "BTC address", placeholder: "Enter addre
     .fieldIdentifier("sell_address_field")
 ```
 
-The field holds one value: a long one wraps to two lines, but Return never enters a line break,
-and a line break in pasted text is left out. Return closes the keyboard and runs the action set
+The field holds one value: a long one wraps to two lines, as does a long placeholder, but Return
+never enters a line break, and a line break in pasted text is left out (a paste of nothing but line
+breaks changes nothing). Return closes the keyboard and runs the action set
 with `.onReturn(_:)`; SwiftUI's `onSubmit` does not reach this field. Call it first, like
 `.fieldIdentifier(_:)`:
 
