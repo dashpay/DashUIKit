@@ -186,8 +186,10 @@ AddressFieldView(text: $address, label: "BTC address", placeholder: "Enter addre
 ```
 
 The field holds one value: a long one wraps to two lines, as does a long placeholder, but Return
-never enters a line break, and a line break in pasted text is left out (a paste of nothing but line
-breaks changes nothing). Return closes the keyboard and runs the action set
+never enters a line break, and a line break the user pastes into the field is left out (a paste of
+nothing but line breaks changes nothing). Text the host writes to the binding itself, such as the
+Paste button's `onPaste` or a scanned QR code, is shown as written: remove line breaks from it
+before you write it. Return closes the keyboard and runs the action set
 with `.onReturn(_:)`; SwiftUI's `onSubmit` does not reach this field. Call it first, like
 `.fieldIdentifier(_:)`:
 
