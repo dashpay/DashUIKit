@@ -52,7 +52,7 @@ public struct AddressFieldView<Accessory: View>: View {
     /// controls that act live inside the field itself.
     private let accessory: Accessory
     /// Lets the host raise and dismiss the keyboard — focus on appear, blur
-    /// before presenting a sheet. The field still owns its `@FocusState`; this
+    /// before presenting a sheet. The field still owns its focus state; this
     /// mirrors it in both directions so the host does not need one. `nil` means
     /// the field is the only one deciding, which is what every existing caller
     /// does.
@@ -66,8 +66,10 @@ public struct AddressFieldView<Accessory: View>: View {
     /// still overrides it — a name can be well-formed and still refused.
     private let isAccepted: Bool
     private(set) var fieldIdentifier: String?
+    /// What Return runs, set with `onReturn(_:)`. Return never enters the text; it closes the keyboard.
+    private(set) var onReturn: (() -> Void)?
 
-    @FocusState private var isTextFieldFocused: Bool
+    @State private var isTextFieldFocused = false
 
     public init(
         text: Binding<String>,
@@ -227,6 +229,15 @@ public extension AddressFieldView {
         copy.fieldIdentifier = identifier
         return copy
     }
+
+    /// What the keyboard's Return key runs, after it closes the keyboard: the field holds one value,
+    /// so Return never enters a line break. It stands in for `onSubmit`, which this field does not
+    /// run. Call it first, like `fieldIdentifier(_:)`.
+    func onReturn(_ action: @escaping () -> Void) -> Self {
+        var copy = self
+        copy.onReturn = action
+        return copy
+    }
 }
 
 extension AddressFieldView {
@@ -247,26 +258,34 @@ extension AddressFieldView {
     }
 
     private var textField: some View {
-        TextField(
-            "",
-            text: $text,
-            // A prompt must stay a `Text`; `dashFont` returns `some View`, and a
-            // line height cannot be applied to `Text` anyway.
-            prompt: Text(placeholder)
-                .font(Font.dash.subhead)
-                .foregroundStyle(placeholderColor),
-            axis: .vertical
-        )
-        .lineLimit(1...2)
-        .dashFont(.subhead)
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-        .foregroundStyle(contentColor)
-        .tint(Color.dash.primaryText)
-        .focused($isTextFieldFocused)
-        .disabled(isDisabled)
-        .accessibilityLabel(label)
-        .accessibilityIdentifier(fieldIdentifier ?? "", isEnabled: fieldIdentifier != nil)
+        // The placeholder takes part in the layout, so a long one wraps to a second line and the
+        // field grows to hold it, as the value does. The text sits on top and takes a tap on the
+        // first line; a tap on the placeholder's second line focuses the field too.
+        ZStack(alignment: .topLeading) {
+            if text.isEmpty {
+                Text(placeholder)
+                    .font(Font.dash.subhead)
+                    .lineSpacing(AddressFieldTextView.lineSpacing)
+                    .foregroundStyle(placeholderColor)
+                    .lineLimit(AddressFieldTextView.maximumLines)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture { if !isDisabled { isTextFieldFocused = true } }
+                    .accessibilityHidden(true)
+            }
+            AddressFieldTextView(
+                text: $text,
+                isFocused: $isTextFieldFocused,
+                textColor: contentColor,
+                tintColor: Color.dash.primaryText,
+                isEditable: !isDisabled,
+                placeholder: placeholder,
+                accessibilityLabel: label,
+                accessibilityIdentifier: fieldIdentifier,
+                onReturn: onReturn
+            )
+        }
+        .padding(.vertical, AddressFieldTextView.verticalPadding)
     }
 
     private var actionButton: some View {
@@ -373,6 +392,18 @@ extension AddressFieldView {
         text: .constant(""),
         label: "Destination address",
         placeholder: "BTC address",
+        hasError: false, errorText: nil,
+        onScanQR: {}
+    )
+    .padding()
+}
+
+#Preview("Empty, long placeholder") {
+    // A translated placeholder wraps to a second line, and the field grows to hold it.
+    AddressFieldView(
+        text: .constant(""),
+        label: "Destination address",
+        placeholder: "Introduzca la dirección de Dash o el nombre de usuario del destinatario",
         hasError: false, errorText: nil,
         onScanQR: {}
     )

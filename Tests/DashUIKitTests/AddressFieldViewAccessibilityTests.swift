@@ -38,6 +38,17 @@ final class AddressFieldViewAccessibilityTests: XCTestCase {
         XCTAssertEqual(make().fieldIdentifier("first").fieldIdentifier("second").fieldIdentifier, "second")
     }
 
+    func testReturnRunsNothingUnlessTheHostSetsIt() {
+        XCTAssertNil(make().onReturn)
+        var ran = false
+        make().onReturn { ran = true }.onReturn?()
+        XCTAssertTrue(ran)
+    }
+
+    func testSettingWhatReturnRunsKeepsTheFieldIdentifier() {
+        XCTAssertEqual(make().fieldIdentifier("username").onReturn {}.fieldIdentifier, "username")
+    }
+
     func testSettingTheIdentifierLeavesTheOriginalViewUnchanged() {
         let field = make()
         _ = field.fieldIdentifier("sell_address")
