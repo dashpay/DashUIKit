@@ -19,7 +19,8 @@ import SwiftUI
 import XCTest
 
 /// Both styles of `EnterAmountView`; `CurrencyOption` is the value it shows. A
-/// fiat option's symbol comes from `Locale.current`: "$" for USD in the
+/// fiat option's symbol and its side come from the environment locale, which is
+/// `Locale.current` unless a test sets it: "$" before the figure for USD in the
 /// reference locale.
 @MainActor
 final class EnterAmountViewSnapshotTests: XCTestCase {
@@ -96,6 +97,36 @@ final class EnterAmountViewSnapshotTests: XCTestCase {
             )
         }
         try assertComponentSnapshots(of: view, named: "dual-swap", background: .dash.secondaryBackground)
+    }
+
+    /// A fiat symbol goes where the locale's currency format puts it, with its spacing, in both styles: before the
+    /// figure for USD in en_US, after it for BYN in be_BY and for EUR in de_DE.
+    func testFiatSymbolFollowsTheLocale() throws {
+        let rows: [(code: String, locale: String, amount: String)] = [
+            ("USD", "en_US", "1.08"), ("BYN", "be_BY", "1,08"), ("EUR", "de_DE", "1,08"),
+        ]
+        let view = VStack(spacing: 24) {
+            ForEach(rows, id: \.code) { row in
+                VStack(spacing: 12) {
+                    EnterAmountView(
+                        value: .constant(row.amount),
+                        selectedCurrency: .constant(.fiat(row.code)),
+                        options: [.fiat(row.code), .dash]
+                    )
+                    .frame(height: 110)
+                    EnterAmountView(
+                        primaryAmount: "0.0262",
+                        secondaryAmount: row.amount,
+                        primaryCurrency: .dash,
+                        secondaryCurrency: .fiat(row.code),
+                        isPrimarySelected: false,
+                        isCurrencySelectorHidden: true
+                    )
+                }
+                .environment(\.locale, Locale(identifier: row.locale))
+            }
+        }
+        try assertComponentSnapshots(of: view, named: "fiat-symbol-locale", background: .dash.secondaryBackground)
     }
 
     /// A value too long for its column scales the whole amount down as one

@@ -56,7 +56,11 @@ EnterAmountView(
 
 For the dual-swap API, `primaryAmount` and `secondaryAmount` are numeric or
 host-formatted strings only. The renderer adds the currency symbol from
-`primaryCurrency` / `secondaryCurrency`.
+`primaryCurrency` / `secondaryCurrency`. A fiat symbol goes where the environment
+locale's currency format puts it, with that format's spacing, as a currency
+`NumberFormatter` for the locale writes it: `$1.08` (USD, en_US), `1,08 Br` (BYN,
+be_BY), `1,08 €` (EUR, de_DE). A coin's code goes before the figure. Both styles do
+the same.
 
 The dual-swap layout uses three columns — leading (Max or spacer), centered animated
 amount stack, trailing (switcher or spacer) — with equal fixed side widths so the amount
@@ -80,7 +84,7 @@ secondary line. Public, so it can be used standalone.
 ```swift
 SwapAmountView(
     amount: "1.5",
-    symbol: nil,                  // e.g. "$" for fiat; nil for Dash
+    symbol: nil,                  // drawn before the amount, e.g. "BTC"; nil for Dash
     secondaryText: "$ 150.00",
     topText: "Enter amount",
     bottomText: nil,
@@ -217,5 +221,6 @@ public enum CurrencyOption: Hashable {
 
 Helpers: `isFiat`, `isCoinInput`, `displayName` (`"DASH"` / the code), and `symbol`
 (fiat → locale currency symbol via the internal `DashCurrencySymbol`; dash → `nil`, shown
-as a logo instead; coin → the code). Convenience values like `.dash` / `.fiat("USD")` are
+as a logo instead; coin → the code). `EnterAmountView` draws a fiat option's symbol on the
+side the locale's currency format puts it (above); `symbol` itself is only the symbol. Convenience values like `.dash` / `.fiat("USD")` are
 used as defaults in `EnterAmountView`.

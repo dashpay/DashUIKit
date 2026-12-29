@@ -251,6 +251,7 @@ public struct EnterAmountView: View {
             onCurrencyTap: onCurrencyTap,
             onPaste: onPaste
         )
+        .currencySymbols(primary: selectedCurrency, secondary: nil)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -333,6 +334,54 @@ public struct EnterAmountView: View {
     }
     .padding(20)
     .background(Color.dash.secondaryBackground)
+}
+
+/// A fiat symbol where each locale's currency format puts it: before for USD in en_US, after for BYN in be_BY and EUR
+/// in de_DE, with the format's space. In both styles, the fiat amount in the large slot and in the small one.
+@MainActor
+private func localeSymbolPreview(_ code: String, _ locale: String, amount: String) -> some View {
+    VStack(spacing: 20) {
+        Text(verbatim: "\(code), \(locale)")
+            .dashFont(.caption1)
+            .foregroundStyle(Color.dash.tertiaryText)
+        EnterAmountView(
+            value: .constant(amount),
+            selectedCurrency: .constant(.fiat(code)),
+            options: [.fiat(code), .dash],
+            onMax: {}
+        )
+        .frame(height: 110)
+        EnterAmountView(
+            primaryAmount: "0.0262",
+            secondaryAmount: amount,
+            primaryCurrency: .dash,
+            secondaryCurrency: .fiat(code),
+            isPrimarySelected: false,
+            isCurrencySelectorHidden: true,
+            onMax: {}
+        )
+        EnterAmountView(
+            primaryAmount: "0.0262",
+            secondaryAmount: amount,
+            primaryCurrency: .dash,
+            secondaryCurrency: .fiat(code),
+            isPrimarySelected: true,
+            isCurrencySelectorHidden: true
+        )
+    }
+    .padding(20)
+    .background(Color.dash.secondaryBackground)
+    .environment(\.locale, Locale(identifier: locale))
+}
+
+#Preview("Fiat symbol before — USD, en_US") { localeSymbolPreview("USD", "en_US", amount: "1.08") }
+
+#Preview("Fiat symbol after — BYN, be_BY") { localeSymbolPreview("BYN", "be_BY", amount: "1,08") }
+
+#Preview("Fiat symbol after — EUR, de_DE") { localeSymbolPreview("EUR", "de_DE", amount: "1,08") }
+
+#Preview("Fiat symbol after — long amount, BYN, be_BY") {
+    localeSymbolPreview("BYN", "be_BY", amount: "1234567890,12")
 }
 
 private struct DualSwapPreviewContainer: View {

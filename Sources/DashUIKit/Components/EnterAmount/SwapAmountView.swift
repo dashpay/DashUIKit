@@ -57,6 +57,25 @@ public struct SwapAmountView: View {
     /// Nil = static single-amount layout (`.single` usage).
     public var swapAnimationKey: Bool? = nil
 
+    /// The A row's and B row's symbols as a `CurrencyOption` draws them (`currencySymbols(primary:secondary:)`); nil
+    /// draws `symbol` / `secondarySymbol` before the figure.
+    var primaryAmountSymbol: AmountSymbol?
+    var secondaryAmountSymbol: AmountSymbol?
+
+    /// This view drawing the rows' symbols as `primary` and `secondary` draw theirs: a fiat symbol where the locale's
+    /// currency format puts it. `symbol` and `secondarySymbol` stay what the currency pickers read to VoiceOver.
+    func currencySymbols(primary: CurrencyOption?, secondary: CurrencyOption?) -> SwapAmountView {
+        var view = self
+        view.primaryAmountSymbol = primary?.amountSymbol
+        view.secondaryAmountSymbol = secondary?.amountSymbol
+        return view
+    }
+
+    private var shownSymbol: AmountSymbol? { primaryAmountSymbol ?? symbol.map(AmountSymbol.leading) }
+    private var shownSecondarySymbol: AmountSymbol? {
+        secondaryAmountSymbol ?? secondarySymbol.map(AmountSymbol.leading)
+    }
+
     // MARK: Init
 
     public init(
@@ -144,13 +163,14 @@ public struct SwapAmountView: View {
     private func animatedBody(isPrimaryLarge: Bool) -> some View {
         AnimatedSwapLayout(
             amount: amount,
-            symbol: symbol,
+            symbol: shownSymbol,
             secondaryText: secondaryText,
             showDashLogo: showDashLogo,
             showCurrencyButton: showCurrencyButton,
             onCurrencyTap: onCurrencyTap,
             onPaste: onPaste,
-            secondarySymbol: secondarySymbol,
+            secondarySymbol: shownSecondarySymbol,
+            secondarySymbolName: secondarySymbol,
             showSecondaryDashLogo: showSecondaryDashLogo,
             showSecondaryCurrencyButton: showSecondaryCurrencyButton,
             onSecondaryCurrencyTap: onSecondaryCurrencyTap,
@@ -192,43 +212,12 @@ public struct SwapAmountView: View {
     // MARK: Amount content views
 
     private func amountView(font: Font, dashSize: CGSize? = nil) -> some View {
-        HStack(spacing: 4) {
-            if let sym = symbol, !sym.isEmpty {
-                Text(sym)
-                    .font(font)
-            }
-
-            Text(displayAmount)
-                .font(font)
-
-            if showDashLogo {
-                DashIcon.Common.enterAmountDash.image
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: dashSize?.width, height: dashSize?.height)
-            }
-        }
-        .dashAmountAccessibility((symbol ?? "") + displayAmount, showsSymbol: showDashLogo)
+        AmountFigure(text: displayAmount, symbol: shownSymbol, font: font, showsLogo: showDashLogo, logoSize: dashSize)
     }
 
     private func secondaryAmountView(font: Font, dashSize: CGSize? = nil) -> some View {
-        HStack(spacing: 4) {
-            if let sym = secondarySymbol, !sym.isEmpty {
-                Text(sym)
-                    .font(font)
-            }
-
-            Text(displaySecondary)
-                .font(font)
-
-            if showSecondaryDashLogo {
-                DashIcon.Common.enterAmountDash.image
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: dashSize?.width, height: dashSize?.height)
-            }
-        }
-        .dashAmountAccessibility((secondarySymbol ?? "") + displaySecondary, showsSymbol: showSecondaryDashLogo)
+        AmountFigure(text: displaySecondary, symbol: shownSecondarySymbol, font: font,
+                     showsLogo: showSecondaryDashLogo, logoSize: dashSize)
     }
 
     // MARK: Display normalisers
@@ -284,13 +273,15 @@ private struct AnimatedSwapLayout: View {
     // MARK: Content props
 
     let amount: String
-    let symbol: String?
+    let symbol: AmountSymbol?
     let secondaryText: String?
     let showDashLogo: Bool
     let showCurrencyButton: Bool
     let onCurrencyTap: (() -> Void)?
     let onPaste: (() -> Void)?
-    let secondarySymbol: String?
+    let secondarySymbol: AmountSymbol?
+    /// The B row's symbol as its currency picker reads it to VoiceOver.
+    let secondarySymbolName: String?
     let showSecondaryDashLogo: Bool
     let showSecondaryCurrencyButton: Bool
     let onSecondaryCurrencyTap: (() -> Void)?
@@ -319,13 +310,14 @@ private struct AnimatedSwapLayout: View {
 
     init(
         amount: String,
-        symbol: String?,
+        symbol: AmountSymbol?,
         secondaryText: String?,
         showDashLogo: Bool,
         showCurrencyButton: Bool,
         onCurrencyTap: (() -> Void)?,
         onPaste: (() -> Void)?,
-        secondarySymbol: String?,
+        secondarySymbol: AmountSymbol?,
+        secondarySymbolName: String?,
         showSecondaryDashLogo: Bool,
         showSecondaryCurrencyButton: Bool,
         onSecondaryCurrencyTap: (() -> Void)?,
@@ -340,6 +332,7 @@ private struct AnimatedSwapLayout: View {
         self.onCurrencyTap = onCurrencyTap
         self.onPaste = onPaste
         self.secondarySymbol = secondarySymbol
+        self.secondarySymbolName = secondarySymbolName
         self.showSecondaryDashLogo = showSecondaryDashLogo
         self.showSecondaryCurrencyButton = showSecondaryCurrencyButton
         self.secondaryErrorMessage = secondaryErrorMessage
@@ -463,23 +456,11 @@ private struct AnimatedSwapLayout: View {
     private func rowContent(
         font: Font,
         displayText: String,
-        symbol: String? = nil,
+        symbol: AmountSymbol? = nil,
         showLogo: Bool,
         dashSize: CGSize
     ) -> some View {
-        HStack(spacing: 4) {
-            if let sym = symbol, !sym.isEmpty {
-                Text(sym).font(font)
-            }
-            Text(displayText).font(font)
-            if showLogo {
-                DashIcon.Common.enterAmountDash.image
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: dashSize.width, height: dashSize.height)
-            }
-        }
-        .dashAmountAccessibility((symbol ?? "") + displayText, showsSymbol: showLogo)
+        AmountFigure(text: displayText, symbol: symbol, font: font, showsLogo: showLogo, logoSize: dashSize)
     }
 
     private var displayAmount: String {
@@ -497,8 +478,55 @@ private struct AnimatedSwapLayout: View {
     /// What the B row's currency picker currently holds, as VoiceOver reads it:
     /// the row's symbol, or "Dash" when the row shows the Dash logo instead.
     private var secondaryCurrencyAccessibilityValue: String {
-        if let sym = secondarySymbol, !sym.isEmpty { return sym }
+        if let sym = secondarySymbolName, !sym.isEmpty { return sym }
         return showSecondaryDashLogo ? "Dash" : ""
+    }
+}
+
+// MARK: - AmountFigure
+
+/// One amount as every row draws it: the figure with its symbol, a fiat one where the environment locale's currency
+/// format puts it ("$1.08", "1,08 Br"), any other before the figure, 4 pt apart; then the Dash logo.
+struct AmountFigure: View {
+    let text: String
+    let symbol: AmountSymbol?
+    let font: Font
+    let showsLogo: Bool
+    let logoSize: CGSize?
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        HStack(spacing: 4) {
+            switch symbol {
+            case .leading(let shown):
+                if !shown.isEmpty { Text(shown).font(font) }
+                Text(text).font(font)
+            case .currency, nil:
+                Text(figure).font(font)
+            }
+
+            if showsLogo {
+                DashIcon.Common.enterAmountDash.image
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: logoSize?.width, height: logoSize?.height)
+            }
+        }
+        .dashAmountAccessibility(figure, showsSymbol: showsLogo)
+    }
+
+    /// The figure with its symbol, as one text.
+    var figure: String { Self.figure(text, symbol: symbol, locale: locale) }
+
+    static func figure(_ text: String, symbol: AmountSymbol?, locale: Locale) -> String {
+        switch symbol {
+        case .leading(let shown): return shown + text
+        case .currency(let code):
+            let affixes = DashCurrencySymbol.affixes(for: code, locale: locale)
+            return affixes.prefix + text + affixes.suffix
+        case nil: return text
+        }
     }
 }
 
@@ -634,6 +662,29 @@ enum SwapAnimLayout {
             topText: "In-progress: . → 0.",
             showCurrencyButton: true
         )
+    }
+    .padding(20)
+}
+
+#Preview("AmountFigure — fiat symbol by locale, coin, Dash") {
+    VStack(spacing: 16) {
+        AmountFigure(text: "1.08", symbol: .currency(code: "USD"), font: Font.dash.largeTitle, showsLogo: false,
+                     logoSize: nil)
+            .environment(\.locale, Locale(identifier: "en_US"))
+        AmountFigure(text: "1,08", symbol: .currency(code: "BYN"), font: Font.dash.largeTitle, showsLogo: false,
+                     logoSize: nil)
+            .environment(\.locale, Locale(identifier: "be_BY"))
+        AmountFigure(text: "1,08", symbol: .currency(code: "EUR"), font: Font.dash.largeTitle, showsLogo: false,
+                     logoSize: nil)
+            .environment(\.locale, Locale(identifier: "de_DE"))
+        AmountFigure(text: "0.00012345", symbol: .leading("BTC"), font: Font.dash.largeTitle, showsLogo: false,
+                     logoSize: nil)
+        AmountFigure(text: "1.5", symbol: nil, font: Font.dash.largeTitle, showsLogo: true,
+                     logoSize: CGSize(width: 19, height: 16))
+        AmountFigure(text: "123456789012,34", symbol: .currency(code: "BYN"), font: Font.dash.largeTitle,
+                     showsLogo: false, logoSize: nil)
+            .scaleToFitWidth()
+            .environment(\.locale, Locale(identifier: "be_BY"))
     }
     .padding(20)
 }

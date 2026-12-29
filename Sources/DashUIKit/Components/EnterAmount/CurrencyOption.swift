@@ -31,6 +31,38 @@ enum DashCurrencySymbol {
         f.currencyCode = currencyCode
         return f.currencySymbol
     }
+
+    /// What `locale`'s currency format writes before and after an amount in `currencyCode`: the symbol and its
+    /// spacing on the side the format puts it ("$" before for USD in en_US, " Br" after for BYN in be_BY, with the
+    /// format's no-break space). The same text a currency `NumberFormatter` for `locale` writes around the number.
+    static func affixes(for currencyCode: String, locale: Locale) -> (prefix: String, suffix: String) {
+        let currency = NumberFormatter()
+        currency.numberStyle = .currency
+        currency.locale = locale
+        currency.currencyCode = currencyCode
+        currency.minimumFractionDigits = 0
+        currency.maximumFractionDigits = 0
+        let plain = NumberFormatter()
+        plain.numberStyle = .none
+        plain.locale = locale
+        // The number 1 in the locale's own digits is the only part of the formatted text that is not an affix.
+        guard let formatted = currency.string(from: 1), let one = plain.string(from: 1),
+              let number = formatted.range(of: one) else {
+            return (symbol(for: currencyCode) + " ", "")
+        }
+        return (String(formatted[..<number.lowerBound]), String(formatted[number.upperBound...]))
+    }
+}
+
+// MARK: - AmountSymbol (internal)
+
+/// The symbol an amount row draws with its figure.
+enum AmountSymbol: Hashable {
+    /// Text drawn before the figure, 4 pt apart: a coin's code, or a symbol a host passes to `SwapAmountView`.
+    case leading(String)
+    /// A fiat currency, drawn where the environment locale's currency format puts its symbol
+    /// (`DashCurrencySymbol.affixes`).
+    case currency(code: String)
 }
 
 // MARK: - CurrencyOption
@@ -64,6 +96,16 @@ public enum CurrencyOption: Hashable {
             return DashCurrencySymbol.symbol(for: code)
         case .dash: return nil
         case .coin(let code): return code
+        }
+    }
+
+    /// How an amount row draws this option's symbol: a fiat one where the locale's currency format puts it, a coin's
+    /// code before the figure, none for Dash (its logo).
+    var amountSymbol: AmountSymbol? {
+        switch self {
+        case .fiat(let code): return .currency(code: code)
+        case .dash: return nil
+        case .coin(let code): return .leading(code)
         }
     }
 }
