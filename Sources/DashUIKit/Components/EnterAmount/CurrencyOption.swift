@@ -42,13 +42,17 @@ enum DashCurrencySymbol {
         currency.currencyCode = currencyCode
         currency.minimumFractionDigits = 0
         currency.maximumFractionDigits = 0
+        currency.usesGroupingSeparator = false
         let plain = NumberFormatter()
         plain.numberStyle = .none
         plain.locale = locale
-        // The number 1 in the locale's own digits is the only part of the formatted text that is not an affix.
-        guard let formatted = currency.string(from: 1), let one = plain.string(from: 1),
-              let number = formatted.range(of: one) else {
-            return (symbol(for: currencyCode) + " ", "")
+        plain.usesGroupingSeparator = false
+        // The probe number in the locale's own digits is the only part of the formatted text that is not an affix.
+        // Nine distinct digits: no currency symbol contains them, so the split cannot fall inside the symbol.
+        let probe: NSNumber = 987_654_321
+        guard let formatted = currency.string(from: probe), let digits = plain.string(from: probe),
+              let number = formatted.range(of: digits) else {
+            return (currency.positivePrefix ?? "", currency.positiveSuffix ?? "")
         }
         return (String(formatted[..<number.lowerBound]), String(formatted[number.upperBound...]))
     }

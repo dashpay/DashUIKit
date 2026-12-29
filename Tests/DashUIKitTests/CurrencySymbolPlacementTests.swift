@@ -50,6 +50,20 @@ final class CurrencySymbolPlacementTests: XCTestCase {
         XCTAssertEqual(figure("1.08", "CHF", "de_CH"), "CHF\u{00A0}1.08")
     }
 
+    /// A right-to-left format keeps its direction mark before the figure and its symbol after, with its space.
+    func testARightToLeftFormatKeepsItsMarks() {
+        let affixes = DashCurrencySymbol.affixes(for: "SAR", locale: Locale(identifier: "ar_SA"))
+        XCTAssertEqual(affixes.prefix, "\u{200F}")
+        XCTAssertTrue(affixes.suffix.hasPrefix("\u{00A0}"), affixes.suffix)
+        XCTAssertFalse(affixes.suffix.dropFirst().isEmpty)
+    }
+
+    /// A symbol with digits of its own is kept whole: the split is around the probe number, not the first digit.
+    func testAFigureWithManyDigitsAndGroupingKeepsTheAffixesWhole() {
+        XCTAssertEqual(figure("1234567,89", "BYN", "be_BY"), "1234567,89\u{00A0}Br")
+        XCTAssertEqual(figure("1234567.89", "CHF", "de_CH"), "CHF\u{00A0}1234567.89")
+    }
+
     /// The same text the locale's currency formatter writes for the same figure.
     func testTheFigureMatchesTheLocalesCurrencyFormat() {
         let rows: [(text: String, value: Decimal, code: String, locale: String)] = [
