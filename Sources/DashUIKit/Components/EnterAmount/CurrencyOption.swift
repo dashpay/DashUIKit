@@ -38,8 +38,10 @@ enum DashCurrencySymbol {
     /// format's no-break space). The same text a currency `NumberFormatter` for `locale` writes around the number.
     static func affixes(for currencyCode: String, locale: Locale) -> (prefix: String, suffix: String) {
         // Amount rows read this on every keystroke (figure and accessibility text), and the answer depends only on
-        // the code and the locale, so it is computed once per pair.
-        let key = AffixesKey(currencyCode: currencyCode, locale: locale)
+        // the code and the locale, so it is computed once per pair. The key holds the locale's identifier, not the
+        // `Locale`: an autoupdating locale compares equal to itself after the user changes the region in Settings,
+        // while its identifier changes with it.
+        let key = AffixesKey(currencyCode: currencyCode, localeIdentifier: locale.identifier)
         if let cached = affixesCache.withLock({ $0[key] }) {
             return cached
         }
@@ -50,7 +52,7 @@ enum DashCurrencySymbol {
 
     private struct AffixesKey: Hashable {
         let currencyCode: String
-        let locale: Locale
+        let localeIdentifier: String
     }
 
     private static let affixesCache = Mutex<[AffixesKey: (prefix: String, suffix: String)]>([:])
