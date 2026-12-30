@@ -58,10 +58,21 @@ final class CurrencySymbolPlacementTests: XCTestCase {
         XCTAssertFalse(affixes.suffix.dropFirst().isEmpty)
     }
 
-    /// A symbol with digits of its own is kept whole: the split is around the probe number, not the first digit.
+    /// Many digits and grouping in the figure leave a letter symbol's affixes whole.
     func testAFigureWithManyDigitsAndGroupingKeepsTheAffixesWhole() {
         XCTAssertEqual(figure("1234567,89", "BYN", "be_BY"), "1234567,89\u{00A0}Br")
         XCTAssertEqual(figure("1234567.89", "CHF", "de_CH"), "CHF\u{00A0}1234567.89")
+    }
+
+    /// A symbol with a digit of its own is kept whole: the split is around the probe number, not the first digit.
+    /// No ISO currency has such a symbol in any locale, so a made-up code stands in: the formatter uses it as the symbol.
+    func testASymbolWithADigitIsKeptWhole() {
+        for locale in ["en_US", "de_DE"] {
+            let affixes = DashCurrencySymbol.affixes(for: "X1Y", locale: Locale(identifier: locale))
+            XCTAssertTrue((affixes.prefix + affixes.suffix).contains("X1Y"), locale)
+            let text = locale == "en_US" ? "1,234.50" : "1.234,50"
+            XCTAssertEqual(figure(text, "X1Y", locale), formatted(1234.5, "X1Y", locale), locale)
+        }
     }
 
     /// The same text the locale's currency formatter writes for the same figure.
