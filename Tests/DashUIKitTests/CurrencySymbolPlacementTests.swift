@@ -76,7 +76,7 @@ final class CurrencySymbolPlacementTests: XCTestCase {
         }
     }
 
-    /// A coin's code, or a host's own symbol, is drawn before the figure; Dash has no symbol.
+    /// The cached affixes are per currency code and locale: one pair never answers for another.
     func testTheCachedAffixesStayPerLocaleAndCurrency() {
         let byBelarus = DashCurrencySymbol.affixes(for: "BYN", locale: Locale(identifier: "be_BY"))
         let byUS = DashCurrencySymbol.affixes(for: "BYN", locale: Locale(identifier: "en_US"))
@@ -88,6 +88,7 @@ final class CurrencySymbolPlacementTests: XCTestCase {
         XCTAssertEqual(again.suffix, byBelarus.suffix)
     }
 
+    /// A coin's code, or a host's own symbol, is drawn before the figure; Dash has no symbol.
     func testACoinsCodeGoesBeforeAndDashHasNone() {
         let locale = Locale(identifier: "de_DE")
         XCTAssertEqual(CurrencyOption.coin("BTC").amountSymbol, .leading("BTC"))
