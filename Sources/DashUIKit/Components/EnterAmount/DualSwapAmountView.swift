@@ -59,6 +59,7 @@ internal struct DualSwapAmountView: View {
             onSecondaryCurrencyTap: onSelectCurrency,
             swapAnimationKey: isPrimarySelected
         )
+        .currencySymbols(primary: primaryCurrency, secondary: secondaryCurrency)
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
         .onTapGesture { onSwap() }
