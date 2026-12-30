@@ -77,6 +77,17 @@ final class CurrencySymbolPlacementTests: XCTestCase {
     }
 
     /// A coin's code, or a host's own symbol, is drawn before the figure; Dash has no symbol.
+    func testTheCachedAffixesStayPerLocaleAndCurrency() {
+        let byBelarus = DashCurrencySymbol.affixes(for: "BYN", locale: Locale(identifier: "be_BY"))
+        let byUS = DashCurrencySymbol.affixes(for: "BYN", locale: Locale(identifier: "en_US"))
+        let usdUS = DashCurrencySymbol.affixes(for: "USD", locale: Locale(identifier: "en_US"))
+        XCTAssertNotEqual(byBelarus.suffix, byUS.suffix)
+        XCTAssertNotEqual(byUS.prefix, usdUS.prefix)
+        let again = DashCurrencySymbol.affixes(for: "BYN", locale: Locale(identifier: "be_BY"))
+        XCTAssertEqual(again.prefix, byBelarus.prefix)
+        XCTAssertEqual(again.suffix, byBelarus.suffix)
+    }
+
     func testACoinsCodeGoesBeforeAndDashHasNone() {
         let locale = Locale(identifier: "de_DE")
         XCTAssertEqual(CurrencyOption.coin("BTC").amountSymbol, .leading("BTC"))

@@ -16,6 +16,7 @@
 //
 
 import Foundation
+import Synchronization
 
 // MARK: - DashCurrencySymbol (internal)
 
@@ -36,6 +37,25 @@ enum DashCurrencySymbol {
     /// spacing on the side the format puts it ("$" before for USD in en_US, " Br" after for BYN in be_BY, with the
     /// format's no-break space). The same text a currency `NumberFormatter` for `locale` writes around the number.
     static func affixes(for currencyCode: String, locale: Locale) -> (prefix: String, suffix: String) {
+        // Amount rows read this on every keystroke (figure and accessibility text), and the answer depends only on
+        // the code and the locale, so it is computed once per pair.
+        let key = AffixesKey(currencyCode: currencyCode, locale: locale)
+        if let cached = affixesCache.withLock({ $0[key] }) {
+            return cached
+        }
+        let computed = computeAffixes(for: currencyCode, locale: locale)
+        affixesCache.withLock { $0[key] = computed }
+        return computed
+    }
+
+    private struct AffixesKey: Hashable {
+        let currencyCode: String
+        let locale: Locale
+    }
+
+    private static let affixesCache = Mutex<[AffixesKey: (prefix: String, suffix: String)]>([:])
+
+    private static func computeAffixes(for currencyCode: String, locale: Locale) -> (prefix: String, suffix: String) {
         let currency = NumberFormatter()
         currency.numberStyle = .currency
         currency.locale = locale
